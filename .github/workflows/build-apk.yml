@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '**.zip'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -16,13 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Chọn file zip mới nhất
+      - name: Chọn file zip có phiên bản cao nhất
         id: pick
         run: |
-          ZIP=$(git log -1 --name-only --diff-filter=AM --pretty=format: -- '*.zip' | grep '\.zip$' | head -n1 || true)
-          [ -z "$ZIP" ] && ZIP=$(git ls-files '*.zip' | sort -V | tail -n1)
-          [ -z "$ZIP" ] && { echo "Không tìm thấy file .zip"; exit 1; }
-          echo "Dùng: $ZIP"
+          echo "Các file zip trong repo:"
+          git ls-files '*.zip'
+          ZIP=""
+          for Z in $(git ls-files '*.zip' | sort -Vr); do
+            if unzip -l "$Z" | grep -q 'settings.gradle'; then ZIP="$Z"; break; fi
+          done
+          [ -z "$ZIP" ] && { echo "Không tìm thấy file zip chứa project Gradle"; exit 1; }
+          echo "==> Dùng: $ZIP"
           echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
 
       - name: Giải nén và tìm project
