@@ -1,5 +1,6 @@
 name: Build APK
 
+# Tự động build mỗi khi upload / cập nhật file .zip lên repo (hoặc bấm chạy tay)
 on:
   push:
     paths:
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -21,6 +22,7 @@ jobs:
           ZIP=$(git log -1 --name-only --diff-filter=AM --pretty=format: -- '*.zip' | grep '\.zip$' | head -n1 || true)
           [ -z "$ZIP" ] && ZIP=$(git ls-files '*.zip' | sort -V | tail -n1)
           [ -z "$ZIP" ] && { echo "Không tìm thấy file .zip"; exit 1; }
+          echo "Dùng: $ZIP"
           echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
 
       - name: Giải nén và tìm project
@@ -28,7 +30,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/src"
           unzip -q -o "${{ steps.pick.outputs.zip }}" -d "$RUNNER_TEMP/src"
-          SETTINGS=$(find "$RUNNER_TEMP/src" -name 'settings.gradle*' | head -n1)
+          SETTINGS=$(find "$RUNNER_TEMP/src" -name 'settings.gradle*' -not -path '*/node_modules/*' | head -n1)
           [ -z "$SETTINGS" ] && { echo "Zip không chứa project Gradle"; exit 1; }
           echo "dir=$(dirname "$SETTINGS")" >> "$GITHUB_OUTPUT"
 
@@ -37,7 +39,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Chấp nhận license Android SDK (SDK đã cài sẵn trên máy)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -80,4 +83,4 @@ jobs:
         run: |
           gh release create "build-${{ github.run_number }}" "${{ steps.apk.outputs.name }}" \
             --title "VietKey build ${{ github.run_number }}" \
-            --notes "APK build tự động từ ${{ steps.pick.outputs.zip }}"
+            --notes "APK build tự động từ ${{ steps.pick.outputs.zip }} (commit ${GITHUB_SHA::7})"
