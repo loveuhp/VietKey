@@ -46,22 +46,25 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Khoá ký APK cố định (lưu cache để bản mới cài đè bản cũ)
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: vietkey-keystore-v1
-
-      - name: Tạo khoá nếu chưa có
+      - name: Khoá ký APK cố định (lưu trong repo để cập nhật đè không cần gỡ app)
         run: |
           mkdir -p ~/.android
-          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
-            -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
-            -validity 36500 -dname "CN=VietKey,O=VietKey,C=VN"
+          if [ ! -f ci/vietkey.keystore ]; then
+            mkdir -p ci
+            keytool -genkeypair -keystore ci/vietkey.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 36500 \
+              -dname "CN=VietKey,O=VietKey,C=VN"
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add ci/vietkey.keystore
+            git commit -m "Thêm khoá ký APK cố định"
+            git push
+          fi
+          cp ci/vietkey.keystore ~/.android/debug.keystore
 
       - name: Build APK
         working-directory: ${{ steps.unz.outputs.dir }}
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon -PverCode=${{ github.run_number }} assembleDebug
 
       - name: Đổi tên APK
         id: apk
