@@ -1,15 +1,12 @@
 name: Build APK
 
-# Tự động build mỗi khi upload / cập nhật file .zip lên repo (hoặc bấm chạy tay)
 on:
   push:
-    paths:
-      - '**.zip'
-      - '.github/workflows/build-apk.yml'
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write   # cần để push khoá ký và tạo bản phát hành (Release)
 
 jobs:
   build:
@@ -31,7 +28,7 @@ jobs:
           echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
 
       - name: Giải nén và tìm project
-        id: unz
+        id: proj
         run: |
           mkdir -p "$RUNNER_TEMP/src"
           unzip -q -o "${{ steps.pick.outputs.zip }}" -d "$RUNNER_TEMP/src"
@@ -42,14 +39,14 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
       - name: Chấp nhận license Android SDK (SDK đã cài sẵn trên máy)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: 8.7
 
       - name: Khoá ký APK cố định (lưu trong repo để cập nhật đè không cần gỡ app)
         run: |
@@ -68,27 +65,47 @@ jobs:
           cp ci/vietkey.keystore ~/.android/debug.keystore
 
       - name: Build APK
-        working-directory: ${{ steps.unz.outputs.dir }}
+        working-directory: ${{ steps.proj.outputs.dir }}
         run: gradle --no-daemon -PverCode=${{ github.run_number }} assembleDebug
 
-      - name: Đổi tên APK
-        id: apk
+      - name: Đặt tên APK và lấy changelog từ README
+        id: pack
+        working-directory: ${{ steps.proj.outputs.dir }}
         run: |
-          APK=$(find "${{ steps.unz.outputs.dir }}" -path '*outputs/apk/debug/*.apk' | head -n1)
-          [ -z "$APK" ] && { echo "Không có APK"; exit 1; }
-          NAME="VietKey-build${{ github.run_number }}.apk"
-          cp "$APK" "$NAME"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          BUILD="${{ github.run_number }}"
+          VER=$(grep -oP 'versionName "\K[0-9][0-9.]*' app/build.gradle | head -n1)
+          SRC=$(find app/build/outputs/apk -name '*.apk' | head -n1)
+          [ -z "$SRC" ] && { echo "Không thấy file APK sau khi build"; exit 1; }
+          APK="VietKey-${VER}-build${BUILD}.apk"
+          cp "$SRC" "$APK"
+          # Ghi chú = mục "## Mới trong ..." đầu tiên trong README.md (bản mới nhất)
+          awk '/^## Mới trong/{c++; next} c==1 && /^## /{exit} c==1{print}' README.md \
+            | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || echo "Cập nhật VietKey ${VER} (build ${BUILD})." > "$RUNNER_TEMP/notes.md"
+          {
+            echo ""
+            echo "---"
+            echo "Bản dựng tự động: build ${BUILD}, commit ${GITHUB_SHA::7}."
+          } >> "$RUNNER_TEMP/notes.md"
+          echo "apk=$PWD/$APK" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "---- Ghi chú phát hành ----"; cat "$RUNNER_TEMP/notes.md"
 
       - uses: actions/upload-artifact@v4
         with:
           name: VietKey-apk
-          path: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.pack.outputs.apk }}
 
-      - name: Tạo Release để tải APK về điện thoại
+      - name: Tạo bản phát hành (Release) kèm changelog
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "build-${{ github.run_number }}" "${{ steps.apk.outputs.name }}" \
-            --title "VietKey build ${{ github.run_number }}" \
-            --notes "APK build tự động từ ${{ steps.pick.outputs.zip }} (commit ${GITHUB_SHA::7})"
+          TAG="build-${{ github.run_number }}"
+          # chạy lại cùng số build thì thay bản cũ
+          gh release delete "$TAG" --cleanup-tag -y 2>/dev/null || true
+          gh release create "$TAG" "${{ steps.pack.outputs.apk }}" \
+            --target "$GITHUB_SHA" \
+            --title "VietKey ${{ steps.pack.outputs.ver }} (build ${{ github.run_number }})" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest
