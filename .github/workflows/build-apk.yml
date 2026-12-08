@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths: ['*.zip']
   workflow_dispatch:
 
 permissions:
@@ -23,18 +24,43 @@ jobs:
           for Z in $(git ls-files '*.zip' | sort -Vr); do
             if unzip -l "$Z" | grep -q 'settings.gradle'; then ZIP="$Z"; break; fi
           done
-          [ -z "$ZIP" ] && { echo "Không tìm thấy file zip chứa project Gradle"; exit 1; }
-          echo "==> Dùng: $ZIP"
+          if [ -z "$ZIP" ] && [ ! -f settings.gradle ]; then echo "Không tìm thấy file zip chứa project Gradle"; exit 1; fi
+          echo "==> Dùng: ${ZIP:-mã nguồn trong repo}"
           echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
 
       - name: Giải nén và tìm project
         id: proj
         run: |
-          mkdir -p "$RUNNER_TEMP/src"
-          unzip -q -o "${{ steps.pick.outputs.zip }}" -d "$RUNNER_TEMP/src"
-          SETTINGS=$(find "$RUNNER_TEMP/src" -name 'settings.gradle*' -not -path '*/node_modules/*' | head -n1)
-          [ -z "$SETTINGS" ] && { echo "Zip không chứa project Gradle"; exit 1; }
-          echo "dir=$(dirname "$SETTINGS")" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          echo "dir=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
+          ZIP="${{ steps.pick.outputs.zip }}"
+          [ -n "$ZIP" ] || exit 0
+          TMP="$RUNNER_TEMP/src"; mkdir -p "$TMP"
+          unzip -q -o "$ZIP" -d "$TMP"
+          SETTINGS=$(find "$TMP" -name 'settings.gradle*' -not -path '*/node_modules/*' | head -n1)
+          [ -n "$SETTINGS" ] || { echo "Zip không chứa project Gradle"; exit 1; }
+          SRC=$(dirname "$SETTINGS")
+          rm -rf "$SRC/.git" "$SRC/.github" "$SRC/ci" "$SRC/build" "$SRC/app/build" "$SRC/.gradle" "$SRC/local.properties"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name ci ! -name '*.zip' -exec rm -rf {} +
+          cp -a "$SRC/." ./
+          find . -maxdepth 1 -name '*.zip' -delete
+          sed -i "s/^BUILD=.*/BUILD=${{ github.run_number }}/" version.properties
+          git add -A
+
+      - name: Tự nâng phiên bản và changelog
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then exit 0; fi
+          ver() { sed -n 's/^VERSION=//p' | tr -d '\r '; }
+          OLD=$(git show HEAD:version.properties 2>/dev/null | ver || true)
+          NEW=$(ver < version.properties)
+          TOP=$(printf '%s\n' "$OLD" "$NEW" | sort -V | tail -n1)
+          if grep -q '^- ' changes/NEXT.md || { [ -n "$OLD" ] && [ "$TOP" = "$OLD" ]; }; then
+            grep -q '^- ' changes/NEXT.md || echo "- Cập nhật mã nguồn." >> changes/NEXT.md
+            python3 tools/release.py --no-zip --set "${TOP%.*}.$(( ${TOP#*.} + 1 ))"
+            sed -i "s/^BUILD=.*/BUILD=$GITHUB_RUN_NUMBER/" version.properties
+            git add -A
+          fi
 
       - uses: actions/setup-java@v4
         with:
@@ -68,12 +94,23 @@ jobs:
         working-directory: ${{ steps.proj.outputs.dir }}
         run: gradle --no-daemon -PverCode=${{ github.run_number }} assembleDebug
 
+      - name: Lưu mã nguồn vào repo và xóa zip
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then exit 0; fi
+          VER=$(sed -n 's/^VERSION=//p' version.properties | tr -d '\r ')
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git commit -qm "VietKey $VER (build ${{ github.run_number }}) [skip ci]"
+          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
       - name: Đặt tên APK và lấy changelog từ README
         id: pack
         working-directory: ${{ steps.proj.outputs.dir }}
         run: |
           BUILD="${{ github.run_number }}"
-          VER=$(grep -oP 'versionName "\K[0-9][0-9.]*' app/build.gradle | head -n1)
+          VER=$(sed -n 's/^VERSION=//p' version.properties | tr -d '\r ')
           SRC=$(find app/build/outputs/apk -name '*.apk' | head -n1)
           [ -z "$SRC" ] && { echo "Không thấy file APK sau khi build"; exit 1; }
           APK="VietKey-${VER}-build${BUILD}.apk"
@@ -85,7 +122,7 @@ jobs:
           {
             echo ""
             echo "---"
-            echo "Bản dựng tự động: build ${BUILD}, commit ${GITHUB_SHA::7}."
+            echo "Bản dựng tự động: build ${BUILD}, commit $(git rev-parse --short HEAD)."
           } >> "$RUNNER_TEMP/notes.md"
           echo "apk=$PWD/$APK" >> "$GITHUB_OUTPUT"
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
@@ -105,7 +142,7 @@ jobs:
           # chạy lại cùng số build thì thay bản cũ
           gh release delete "$TAG" --cleanup-tag -y 2>/dev/null || true
           gh release create "$TAG" "${{ steps.pack.outputs.apk }}" \
-            --target "$GITHUB_SHA" \
+            --target "$(git rev-parse HEAD)" \
             --title "VietKey ${{ steps.pack.outputs.ver }} (build ${{ github.run_number }})" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             --latest
