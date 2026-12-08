@@ -1108,7 +1108,7 @@ class MainActivity : Activity() {
         for (sv in scrolls) pager.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         pager.addView(buildTabBar(listOf("Gõ chữ", "Giao diện", "Tiện ích", "Hệ thống")),
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-                .apply { setMargins(px(16), 0, px(16), px(14)) })
+                .apply { setMargins(px(16), 0, px(16), px(20)) })
 
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setBackgroundColor(bg)
@@ -1133,11 +1133,14 @@ class MainActivity : Activity() {
     private fun buildTabBar(names: List<String>): FrameLayout {
         val box = FrameLayout(this).apply {
             // thanh tab nổi bo tròn, nền đặc
-            background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = px(32).toFloat(); setColor(cardBg) }
-            elevation = px(12).toFloat()
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE; cornerRadius = px(32).toFloat(); setColor(cardBg)
+                if (dark) setStroke(px(1).coerceAtLeast(1), 0x33FFFFFF)   // viền sáng mảnh để nổi trên nền đen
+            }
+            elevation = px(26).toFloat()
             if (Build.VERSION.SDK_INT >= 28) {
-                outlineSpotShadowColor = if (dark) 0xCC000000.toInt() else 0x66233A66
-                outlineAmbientShadowColor = if (dark) 0x66000000 else 0x1A233A66
+                outlineSpotShadowColor = if (dark) 0xFF000000.toInt() else 0xCC1B2B55.toInt()
+                outlineAmbientShadowColor = if (dark) 0xFF000000.toInt() else 0x661B2B55
             }
             setPadding(px(6), px(6), px(6), px(6))
         }
