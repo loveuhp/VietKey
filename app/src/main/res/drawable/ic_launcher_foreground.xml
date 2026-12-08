@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- bóng phím -->
+    <path android:fillColor="#33000000" android:pathData="M36,32h36a10,10 0 0 1 10,10v38a10,10 0 0 1 -10,10h-36a10,10 0 0 1 -10,-10v-38a10,10 0 0 1 10,-10z"/>
+    <!-- mặt phím -->
+    <path android:fillColor="#FFFFFF" android:pathData="M36,26h36a10,10 0 0 1 10,10v38a10,10 0 0 1 -10,10h-36a10,10 0 0 1 -10,-10v-38a10,10 0 0 1 10,-10z"/>
+    <!-- chữ V -->
+    <path android:fillColor="#0A5FE0" android:pathData="M37,44h10l7,18l7,-18h10l-12,32h-10z"/>
+    <!-- dấu mũ (â, ê, ô) -->
+    <path android:fillColor="#FF9500" android:pathData="M46,38l8,-8l8,8l-3,3l-5,-5l-5,5z"/>
+</vector>
