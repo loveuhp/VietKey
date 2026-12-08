@@ -1,4 +1,4 @@
-# VietKey by HuyArs 1.119 – Bàn phím tiếng Việt (giao diện iOS)
+# VietKey by HuyArs 1.120 – Bàn phím tiếng Việt (giao diện iOS)
 
 Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upload zip lên GitHub để tự build APK.
 
@@ -11,6 +11,11 @@ Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upl
 - Bảng ghi tạm: văn bản + hình ảnh, ảnh hiện thumbnail lớn, giữ để ghim. Không tự xoá, chỉ xoá khi bạn xoá từng mục hoặc bấm Xoá hết.
 - Phím quả địa cầu cạnh 123: chạm đổi Việt/English, giữ mở menu. Tuỳ chọn hiện dấu , . cạnh phím cách.
 - Tự viết hoa đầu câu có thể tắt. Font Inter (OFL) giống SF; emoji dùng bộ emoji của hệ thống.
+
+## Mới trong 1.120
+- Thanh tab ở đáy màn Cài đặt chuyển sang dạng Liquid Glass: nền kính trong suốt (nội dung cuộn phía sau lộ nhẹ), vệt sáng phản chiếu ở mép trên, viền sáng chéo và bóng đổ mềm; tab đang chọn nằm trong một "thấu kính" kính lỏng, khi đổi tab thấu kính trượt sang và giãn ra rồi co lại như giọt nước. Hỗ trợ cả giao diện sáng và tối.
+- Logo VietKey ở đầu màn Cài đặt được bo tròn hoàn toàn, có bóng nhẹ.
+- Thêm trạng thái "Phiên bản mới nhất" ở góc phải thanh trên cùng, luôn hiện: chữ MỜ khi đang là bản mới nhất; sáng lên thành viên thuốc xanh khi có bản mới. Chạm vào để kiểm tra cập nhật (biểu tượng xoay trong lúc kiểm tra, báo bằng thông báo ngắn kết quả); khi đã có bản mới thì chạm để tải và cài ngay. Thay thế nút "Cập nhật" cũ (chỉ hiện khi có bản mới).
 
 ## Mới trong 1.119
 - Màn Cài đặt chuyển sang dạng 4 tab với thanh tab nổi bo tròn ở đáy màn hình: Gõ chữ (bật/chọn bàn phím, ngôn ngữ, kiểu gõ, tự sửa lỗi, gợi ý, từ viết tắt, ô gõ thử), Giao diện (kiểu và vị trí bàn phím, một tay, tách đôi, phản hồi khi gõ), Tiện ích (giọng nói, tiện ích bổ sung, dịch, viết hoa và bảng ghi tạm), Hệ thống (giao diện màn Cài đặt, sao lưu, cập nhật). Bỏ kiểu nhóm thu gọn thanh xanh cũ.

@@ -284,7 +284,9 @@ class MainActivity : Activity() {
     }
 
     private fun checkUpdate(auto: Boolean) {
-        if (downloading) return
+        if (downloading || checking) return
+        checking = true; checkErr = false
+        refreshTopUpdate()
         stUpdate.text = "Đang kiểm tra…"; stUpdate.setTextColor(gray)
         val repo = prefs.getString("updRepo", DEFAULT_REPO) ?: DEFAULT_REPO
         val token = prefs.getString("updToken", "") ?: ""
@@ -293,7 +295,8 @@ class MainActivity : Activity() {
                 val cur = Updater.currentBuild(this)
                 val info = Updater.fetchLatest(repo, token, cur)
                 runOnUiThread {
-                    if (downloading) return@runOnUiThread
+                    checking = false
+                    if (downloading) { refreshTopUpdate(); return@runOnUiThread }
                     if (info.build > cur) {
                         pending = info
                         stNotes.text = withTitle("Có gì mới · build ${info.build}", info.notes.ifEmpty { "Bản phát hành này chưa có ghi chú thay đổi." })
@@ -305,10 +308,16 @@ class MainActivity : Activity() {
                         stNotes.visibility = View.GONE
                         stUpdate.text = "Đã là bản mới nhất"; stUpdate.setTextColor(green)
                         refreshTopUpdate()
+                        if (!auto) Toast.makeText(this, "Bạn đang dùng phiên bản mới nhất", Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
-                runOnUiThread { stUpdate.text = e.message ?: "Lỗi kiểm tra"; stUpdate.setTextColor(0xFFFF3B30.toInt()) }
+                runOnUiThread {
+                    checking = false; checkErr = true
+                    stUpdate.text = e.message ?: "Lỗi kiểm tra"; stUpdate.setTextColor(0xFFFF3B30.toInt())
+                    refreshTopUpdate()
+                    if (!auto) Toast.makeText(this, e.message ?: "Không kiểm tra được bản cập nhật", Toast.LENGTH_SHORT).show()
+                }
             }
         }.start()
     }
@@ -574,46 +583,55 @@ class MainActivity : Activity() {
     @Volatile private var installing = false
     private var dlPct = -1
 
-    // ===== Nút "Cập nhật" trên thanh tiêu đề cố định =====
+    // ===== Chip trạng thái phiên bản ở góc phải thanh tiêu đề =====
+    // Luôn hiện chữ "Phiên bản mới nhất": MỜ khi không có bản cập nhật; sáng lên thành viên thuốc xanh khi có bản mới.
+    // Chạm: kiểm tra cập nhật (nếu đã có bản mới thì tải và cài ngay).
     private var topUpd: LinearLayout? = null
     private lateinit var topUpdIcon: TextView
     private lateinit var topUpdTitle: TextView
-    private lateinit var topUpdSub: TextView
     private var pulse: android.animation.ObjectAnimator? = null
+    private var spin: android.animation.ObjectAnimator? = null
+    @Volatile private var checking = false
+    private var checkErr = false
 
-    /** Dựng nút viên thuốc xanh gradient ở góc phải thanh tiêu đề; chỉ hiện khi có bản mới hoặc đang tải / cài. */
     private fun buildUpdatePill(): LinearLayout {
         val pill = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(px(4), px(4), px(11), px(4))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFF38A1FF.toInt(), 0xFF0062E0.toInt()))
-                .apply { cornerRadius = px(18).toFloat() }
-            elevation = px(2).toFloat()
-            visibility = View.GONE
-            // phóng to khi nhấp nhô: lấy mép phải làm tâm để nút nở sang trái, không bị lẹm ra ngoài màn hình
+            background = chipIdleBg()
+            isClickable = true
+            // phóng to khi nhấp nhô: lấy mép phải làm tâm để chip nở sang trái, không bị lẹm ra ngoài màn hình
             addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.pivotX = v.width.toFloat(); v.pivotY = v.height / 2f }
-            setOnClickListener { val p = pending; if (p != null && !downloading) doUpdate(p) }
+            setOnClickListener {
+                val p = pending
+                when {
+                    downloading || installing || checking -> {}
+                    p != null -> doUpdate(p)
+                    else -> checkUpdate(false)
+                }
+            }
         }
         topUpdIcon = TextView(this).apply {
-            text = "↑"; textSize = 14f; setTypeface(null, Typeface.BOLD); setTextColor(Color.WHITE)
+            text = "✓"; textSize = 13f; setTypeface(null, Typeface.BOLD); setTextColor(gray)
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x33FFFFFF) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (dark) 0x26FFFFFF else 0x14000000) }
         }
         pill.addView(topUpdIcon, LinearLayout.LayoutParams(px(26), px(26)))
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(7), 0, 0, 0) }
         topUpdTitle = TextView(this).apply {
-            text = "Cập nhật"; textSize = 12.5f; setTypeface(null, Typeface.BOLD); setTextColor(Color.WHITE)
-            includeFontPadding = false; maxLines = 1
+            text = "Phiên bản\nmới nhất"; textSize = 10.5f; setTypeface(null, Typeface.BOLD); setTextColor(gray)
+            includeFontPadding = false; maxLines = 2
+            setLineSpacing(0f, 0.95f)
+            setPadding(px(7), 0, 0, 0)
         }
-        topUpdSub = TextView(this).apply {
-            textSize = 9.5f; setTextColor(0xD9FFFFFF.toInt()); includeFontPadding = false; maxLines = 1
-            setPadding(0, px(1), 0, 0)
-        }
-        col.addView(topUpdTitle); col.addView(topUpdSub)
-        pill.addView(col)
+        pill.addView(topUpdTitle)
         topUpd = pill
         return pill
     }
+
+    private fun chipIdleBg() = rounded(if (dark) 0x14FFFFFF else 0x0D000000, 18)
+
+    private fun chipBlueBg() = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFF38A1FF.toInt(), 0xFF0062E0.toInt()))
+        .apply { cornerRadius = px(18).toFloat() }
 
     private fun setPulse(on: Boolean) {
         val b = topUpd ?: return
@@ -632,29 +650,45 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Cập nhật hình dạng nút theo trạng thái: có bản mới / đang tải / đang cài / ẩn. */
+    /** Biểu tượng xoay khi đang kiểm tra cập nhật. */
+    private fun setSpin(on: Boolean) {
+        if (on) {
+            if (spin == null) spin = android.animation.ObjectAnimator.ofFloat(topUpdIcon, "rotation", 0f, 360f).apply {
+                duration = 900; repeatCount = android.animation.ValueAnimator.INFINITE
+                interpolator = android.view.animation.LinearInterpolator(); start()
+            }
+        } else {
+            spin?.cancel(); spin = null
+            topUpdIcon.rotation = 0f
+        }
+    }
+
+    /** Đổi hình dạng chip theo trạng thái: mới nhất (mờ) / đang kiểm tra / có bản mới / đang tải / đang cài. */
     private fun refreshTopUpdate() {
         val b = topUpd ?: return
         val p = pending
         sysDot?.visibility = if (p != null) View.VISIBLE else View.GONE
+        fun lit(icon: String, t: String, a: Float = 1f) {
+            b.background = chipBlueBg(); b.alpha = a
+            topUpdIcon.text = icon; topUpdIcon.setTextColor(Color.WHITE)
+            topUpdIcon.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x33FFFFFF) }
+            topUpdTitle.text = t; topUpdTitle.setTextColor(Color.WHITE)
+        }
+        fun dim(icon: String, t: String, a: Float) {
+            b.background = chipIdleBg(); b.alpha = a
+            topUpdIcon.text = icon; topUpdIcon.setTextColor(gray)
+            topUpdIcon.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (dark) 0x26FFFFFF else 0x14000000) }
+            topUpdTitle.text = t; topUpdTitle.setTextColor(gray)
+        }
+        b.visibility = View.VISIBLE
+        setSpin(checking && !downloading && !installing)
         when {
-            installing -> {
-                b.visibility = View.VISIBLE; b.alpha = 0.9f
-                topUpdIcon.text = "…"; topUpdTitle.text = "Đang cài"; topUpdSub.text = "chờ một chút"
-                setPulse(false)
-            }
-            downloading -> {
-                b.visibility = View.VISIBLE; b.alpha = 0.9f
-                topUpdIcon.text = "↓"; topUpdTitle.text = "Đang tải"
-                topUpdSub.text = if (dlPct >= 0) "$dlPct%" else "…"
-                setPulse(false)
-            }
-            p != null -> {
-                b.visibility = View.VISIBLE; b.alpha = 1f
-                topUpdIcon.text = "↑"; topUpdTitle.text = "Cập nhật"; topUpdSub.text = "build ${p.build}"
-                setPulse(true)
-            }
-            else -> { b.visibility = View.GONE; setPulse(false) }
+            installing -> { lit("…", "Đang cài\nchờ chút", 0.9f); setPulse(false) }
+            downloading -> { lit("↓", "Đang tải\n" + (if (dlPct >= 0) "$dlPct%" else "…"), 0.9f); setPulse(false) }
+            p != null -> { lit("↑", "Phiên bản\nmới nhất"); setPulse(true) }
+            checking -> { dim("↻", "Đang kiểm\ntra…", 0.75f); setPulse(false) }
+            checkErr -> { dim("↻", "Không kiểm\ntra được", 0.6f); setPulse(false) }
+            else -> { dim("✓", "Phiên bản\nmới nhất", 0.45f); setPulse(false) }   // mờ: đang là bản mới nhất
         }
     }
 
@@ -738,6 +772,12 @@ class MainActivity : Activity() {
         }
         barRow.addView(ImageView(this).apply {
             setImageDrawable(resources.getDrawable(R.mipmap.ic_launcher, theme))
+            // logo bo tròn hoàn toàn: cắt theo hình tròn, kèm bóng nhẹ
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF0A5FE0.toInt()) }
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            clipToOutline = true
+            elevation = px(3).toFloat()
             setOnClickListener {
                 val on = !notesOn
                 prefs.edit().putBoolean("notesOn", on).apply()
@@ -747,7 +787,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(px(46), px(46)))
         val ht = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(12), 0, px(8), 0) }
         ht.addView(TextView(this).apply {
-            text = "VietKey by HuyArs"; textSize = 19f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            text = "VietKey by HuyArs"; textSize = 17.5f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         ht.addView(TextView(this).apply {
@@ -1092,12 +1132,17 @@ class MainActivity : Activity() {
 
     private fun buildTabBar(names: List<String>): FrameLayout {
         val box = FrameLayout(this).apply {
-            background = GradientDrawable().apply { setColor(cardBg); cornerRadius = px(32).toFloat(); setStroke(px(1), sep) }
-            elevation = px(10).toFloat()
+            // Liquid Glass: kính trong suốt + vệt sáng phản chiếu + viền sáng chéo
+            background = GlassDrawable(dark, px(32).toFloat(), px(1).toFloat().coerceAtLeast(1.5f))
+            elevation = px(12).toFloat()
+            if (Build.VERSION.SDK_INT >= 28) {
+                outlineSpotShadowColor = if (dark) 0xCC000000.toInt() else 0x66233A66
+                outlineAmbientShadowColor = if (dark) 0x66000000 else 0x1A233A66
+            }
             setPadding(px(6), px(6), px(6), px(6))
         }
-        // viên thuốc xanh nhạt trượt theo tab đang chọn
-        val ind = View(this).apply { background = rounded(if (dark) 0xFF10305A.toInt() else 0xFFE1ECFF.toInt(), 28) }
+        // "thấu kính" kính lỏng trượt theo tab đang chọn
+        val ind = View(this).apply { background = GlassDrawable(dark, px(28).toFloat(), px(1).toFloat().coerceAtLeast(1.5f), GlassDrawable.LENS) }
         tabIndicator = ind
         box.addView(ind, FrameLayout.LayoutParams(0, px(60)))
         val items = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1177,8 +1222,19 @@ class MainActivity : Activity() {
                 if (curTab != fromIdx) { from.visibility = View.GONE }
                 from.translationX = 0f; from.alpha = 1f
             }.start()
-        tabIndicator?.animate()?.translationX((i * tabItemW).toFloat())?.setDuration(320)
-            ?.setInterpolator(android.view.animation.OvershootInterpolator(0.7f))?.start()
+        tabIndicator?.let { ind ->
+            ind.animate().translationX((i * tabItemW).toFloat()).setDuration(380)
+                .setInterpolator(android.view.animation.OvershootInterpolator(0.9f)).start()
+            // kính lỏng: giãn ra khi trượt rồi co về, như giọt nước
+            val dist = Math.abs(i - fromIdx)
+            android.animation.AnimatorSet().apply {
+                playTogether(
+                    android.animation.ObjectAnimator.ofFloat(ind, "scaleX", 1f, 1f + 0.16f * dist.coerceAtMost(2), 0.97f, 1f),
+                    android.animation.ObjectAnimator.ofFloat(ind, "scaleY", 1f, 0.92f, 1.03f, 1f)
+                )
+                duration = 420; start()
+            }
+        }
         styleTabs(true)
     }
 
