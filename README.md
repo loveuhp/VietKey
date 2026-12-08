@@ -1,4 +1,4 @@
-# VietKey by HuyArs 1.120 – Bàn phím tiếng Việt (giao diện iOS)
+# VietKey by HuyArs 1.121 – Bàn phím tiếng Việt (giao diện iOS)
 
 Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upload zip lên GitHub để tự build APK.
 
@@ -11,6 +11,9 @@ Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upl
 - Bảng ghi tạm: văn bản + hình ảnh, ảnh hiện thumbnail lớn, giữ để ghim. Không tự xoá, chỉ xoá khi bạn xoá từng mục hoặc bấm Xoá hết.
 - Phím quả địa cầu cạnh 123: chạm đổi Việt/English, giữ mở menu. Tuỳ chọn hiện dấu , . cạnh phím cách.
 - Tự viết hoa đầu câu có thể tắt. Font Inter (OFL) giống SF; emoji dùng bộ emoji của hệ thống.
+
+## Mới trong 1.121
+- Bỏ hoàn toàn hiệu ứng Liquid Glass (kính trong suốt, vệt sáng phản chiếu, viền sáng chéo, "thấu kính" giãn co như giọt nước) và các tuỳ chỉnh liên quan. Thanh tab ở đáy màn Cài đặt trở lại dạng nổi bo tròn, nền đặc theo giao diện sáng/tối; tab đang chọn nằm trên viên thuốc xanh nhạt trượt mượt sang tab mới.
 
 ## Mới trong 1.120
 - Thanh tab ở đáy màn Cài đặt chuyển sang dạng Liquid Glass: nền kính trong suốt (nội dung cuộn phía sau lộ nhẹ), vệt sáng phản chiếu ở mép trên, viền sáng chéo và bóng đổ mềm; tab đang chọn nằm trong một "thấu kính" kính lỏng, khi đổi tab thấu kính trượt sang và giãn ra rồi co lại như giọt nước. Hỗ trợ cả giao diện sáng và tối.

@@ -1132,8 +1132,8 @@ class MainActivity : Activity() {
 
     private fun buildTabBar(names: List<String>): FrameLayout {
         val box = FrameLayout(this).apply {
-            // Liquid Glass: kính trong suốt + vệt sáng phản chiếu + viền sáng chéo
-            background = GlassDrawable(dark, px(32).toFloat(), px(1).toFloat().coerceAtLeast(1.5f))
+            // thanh tab nổi bo tròn, nền đặc
+            background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = px(32).toFloat(); setColor(cardBg) }
             elevation = px(12).toFloat()
             if (Build.VERSION.SDK_INT >= 28) {
                 outlineSpotShadowColor = if (dark) 0xCC000000.toInt() else 0x66233A66
@@ -1141,8 +1141,13 @@ class MainActivity : Activity() {
             }
             setPadding(px(6), px(6), px(6), px(6))
         }
-        // "thấu kính" kính lỏng trượt theo tab đang chọn
-        val ind = View(this).apply { background = GlassDrawable(dark, px(28).toFloat(), px(1).toFloat().coerceAtLeast(1.5f), GlassDrawable.LENS) }
+        // viên thuốc xanh nhạt trượt theo tab đang chọn
+        val ind = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE; cornerRadius = px(28).toFloat()
+                setColor(if (dark) 0x33007AFF else 0x1F007AFF)
+            }
+        }
         tabIndicator = ind
         box.addView(ind, FrameLayout.LayoutParams(0, px(60)))
         val items = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1225,15 +1230,6 @@ class MainActivity : Activity() {
         tabIndicator?.let { ind ->
             ind.animate().translationX((i * tabItemW).toFloat()).setDuration(380)
                 .setInterpolator(android.view.animation.OvershootInterpolator(0.9f)).start()
-            // kính lỏng: giãn ra khi trượt rồi co về, như giọt nước
-            val dist = Math.abs(i - fromIdx)
-            android.animation.AnimatorSet().apply {
-                playTogether(
-                    android.animation.ObjectAnimator.ofFloat(ind, "scaleX", 1f, 1f + 0.16f * dist.coerceAtMost(2), 0.97f, 1f),
-                    android.animation.ObjectAnimator.ofFloat(ind, "scaleY", 1f, 0.92f, 1.03f, 1f)
-                )
-                duration = 420; start()
-            }
         }
         styleTabs(true)
     }
