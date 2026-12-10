@@ -1,539 +1,428 @@
-# VietKey by HuyArs 1.122 – Bàn phím tiếng Việt (giao diện iOS)
+# VietHub by HuyArs 1.123 – Hộp thư thông báo hợp nhất (kiểu BlackBerry Hub)
 
-Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upload zip lên GitHub để tự build APK.
+Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc đẩy lên GitHub để Actions tự build APK.
 
-- Telex / VNI (chọn trong app). Thanh gợi ý 3 ô, gợi ý từ khi gõ.
-- Bố cục iOS: chữ cái, 123, #+=, shift / caps lock (chạm đúp), phím emoji, globe.
-- Bảng emoji 8 nhóm (có nhóm Cờ), cuộn ngang. Bong bóng phóng to phím.
-- Giữ dấu cách + trượt ngang = di chuyển con trỏ. Chạm đúp dấu cách = ". ".
-- Menu cài đặt: chạm bánh răng hoặc giữ quả địa cầu. Cài đặt: ngôn ngữ Việt/English, gợi ý từ, phím emoji, bánh răng, chiều cao phím, cập nhật OTA.
-- Thanh công cụ phía trên (trái sang phải): bảng ghi tạm, micro, dịch ... bánh răng cài đặt. Biểu tượng đa sắc 3D, cùng kích thước.
-- Bảng ghi tạm: văn bản + hình ảnh, ảnh hiện thumbnail lớn, giữ để ghim. Không tự xoá, chỉ xoá khi bạn xoá từng mục hoặc bấm Xoá hết.
-- Phím quả địa cầu cạnh 123: chạm đổi Việt/English, giữ mở menu. Tuỳ chọn hiện dấu , . cạnh phím cách.
-- Tự viết hoa đầu câu có thể tắt. Font Inter (OFL) giống SF; emoji dùng bộ emoji của hệ thống.
+- Gom mọi thông báo (Zalo, Messenger, Telegram, SMS, email...) vào một danh sách duy nhất, lưu trên máy, không gửi đi đâu.
+- Chỉ gom các ứng dụng cơ bản: Cuộc gọi, Tin nhắn, Facebook, TikTok, Zalo, Messenger, Telegram và các ứng dụng email (tạm thời chưa cho bật thêm ứng dụng khác).
+- Cập nhật OTA ngay trong app (Cài đặt > Cập nhật), lấy bản mới từ GitHub Releases của loveuhp/VietHub.
+- Gom theo ứng dụng: tên ứng dụng nổi bật, thông báo bên dưới, mới nhất ở trên cùng; đọc toàn bộ nội dung và trả lời nhanh.
+- Gom theo đối tượng: mỗi người / nhóm một dòng, mở ra xem cả cuộc trò chuyện kèm tin bạn đã trả lời.
+- Trả lời mọi ứng dụng (gửi thẳng hoặc “Chép & mở” cuộc trò chuyện) và hiện số tin chưa đọc trên biểu tượng.
+- Đồng bộ đã đọc theo thời gian thực (đọc ở laptop / ứng dụng chính chủ thì VietHub tự đã đọc), hiện ảnh bài đăng và ảnh tin nhắn, trả lời Facebook trực tiếp (qua nút trả lời hoặc Trợ năng).
+- Ghim ứng dụng để nhóm luôn nằm trên cùng.
+- Thanh tab nổi ở đáy: Tất cả, Chưa đọc, Ghim, Ứng dụng (vuốt trái phải để đổi tab). Tìm kiếm không phân biệt dấu tiếng Việt.
+- Trả lời nhanh ngay trong VietHub cho các ứng dụng có nút "Trả lời" trên thông báo (dùng RemoteInput).
+- Chạm để đọc, giữ để ghim / xoá một ứng dụng. Gạt thông báo gốc = đánh dấu đã đọc (tắt được).
+- Giao diện kiểu iOS, sáng / tối / tự động. Sao lưu và khôi phục bằng file zip.
+- Chỉ Android: iOS không cho ứng dụng đọc thông báo của ứng dụng khác.
 
-## Mới trong 1.122
-- Thanh tab ở đáy màn Cài đặt đổ bóng đậm và rộng hơn để nổi bật hẳn lên so với nền; giao diện tối có thêm viền sáng mảnh vì bóng đen khó thấy trên nền đen.
+Lần đầu: mở VietHub -> chạm khung cam -> bật "VietHub" trong "Truy cập thông báo". Nếu Android 13+ chặn
+(cài ngoài CH Play): Cài đặt > Ứng dụng > VietHub > ⋮ > Cho phép cài đặt bị hạn chế.
 
-## Mới trong 1.121
-- Bỏ hoàn toàn hiệu ứng Liquid Glass (kính trong suốt, vệt sáng phản chiếu, viền sáng chéo, "thấu kính" giãn co như giọt nước) và các tuỳ chỉnh liên quan. Thanh tab ở đáy màn Cài đặt trở lại dạng nổi bo tròn, nền đặc theo giao diện sáng/tối; tab đang chọn nằm trên viên thuốc xanh nhạt trượt mượt sang tab mới.
-
-## Mới trong 1.120
-- Thanh tab ở đáy màn Cài đặt chuyển sang dạng Liquid Glass: nền kính trong suốt (nội dung cuộn phía sau lộ nhẹ), vệt sáng phản chiếu ở mép trên, viền sáng chéo và bóng đổ mềm; tab đang chọn nằm trong một "thấu kính" kính lỏng, khi đổi tab thấu kính trượt sang và giãn ra rồi co lại như giọt nước. Hỗ trợ cả giao diện sáng và tối.
-- Logo VietKey ở đầu màn Cài đặt được bo tròn hoàn toàn, có bóng nhẹ.
-- Thêm trạng thái "Phiên bản mới nhất" ở góc phải thanh trên cùng, luôn hiện: chữ MỜ khi đang là bản mới nhất; sáng lên thành viên thuốc xanh khi có bản mới. Chạm vào để kiểm tra cập nhật (biểu tượng xoay trong lúc kiểm tra, báo bằng thông báo ngắn kết quả); khi đã có bản mới thì chạm để tải và cài ngay. Thay thế nút "Cập nhật" cũ (chỉ hiện khi có bản mới).
-
-## Mới trong 1.119
-- Màn Cài đặt chuyển sang dạng 4 tab với thanh tab nổi bo tròn ở đáy màn hình: Gõ chữ (bật/chọn bàn phím, ngôn ngữ, kiểu gõ, tự sửa lỗi, gợi ý, từ viết tắt, ô gõ thử), Giao diện (kiểu và vị trí bàn phím, một tay, tách đôi, phản hồi khi gõ), Tiện ích (giọng nói, tiện ích bổ sung, dịch, viết hoa và bảng ghi tạm), Hệ thống (giao diện màn Cài đặt, sao lưu, cập nhật). Bỏ kiểu nhóm thu gọn thanh xanh cũ.
-- Biểu tượng nét mảnh cho từng tab (bàn phím, thanh trượt, micro, bánh răng); tab đang chọn tô xanh trên viên thuốc xanh nhạt trượt mượt sang tab mới.
-- Hiệu ứng chuyển tab: trang cũ trượt ra và mờ dần, trang mới trượt vào theo đúng hướng. Có thể vuốt ngang để đổi tab (không kích hoạt khi chạm vào thanh trượt).
-- Tab Hệ thống hiện chấm đỏ khi có bản cập nhật mới. Đổi giao diện sáng/tối không làm mất tab đang xem.
-
-## Mới trong 1.118
-- Nút Cập nhật trên thanh trên cùng nhỏ gọn hơn (biểu tượng, chữ và đệm nhỏ đi), hiệu ứng nhấp nhô nhẹ hơn và nở sang trái từ mép phải, để không còn bị lẹm ra ngoài vùng hiển thị.
-
-## Mới trong 1.117
-- Bỏ thanh tiêu đề hệ thống "VietKey by HuyArs" ở trên cùng màn Cài đặt (đang bị lặp với thanh logo). Thanh trạng thái của máy đổi cùng màu với thanh logo cho liền mạch.
-- Tên tác giả "Trần Huy (HuyArs 098 2324 000)" nay nằm cố định ngay dưới logo trong thanh trên cùng, không cuộn theo nội dung.
-
-## Mới trong 1.116
-- Thanh tiêu đề trên cùng của màn Cài đặt nay cố định (không cuộn theo nội dung) và có nút "Cập nhật" dạng viên thuốc xanh ở góc phải, chỉ hiện khi có bản mới (kèm số build, nhấp nhô nhẹ để dễ thấy). Chạm vào là tải và cài ngay; trong lúc đó nút đổi thành "Đang tải 37%" rồi "Đang cài".
-- Khôi phục cập nhật ngay trong app: thêm lại quyền REQUEST_INSTALL_PACKAGES và bộ cài tự động (lần đầu app sẽ mở trang cho phép "Cài ứng dụng không rõ nguồn"). Vẫn không có quyền gỡ ứng dụng REQUEST_DELETE_PACKAGES; khi khác chữ ký app lưu APK rồi mở trang thông tin app để bạn tự gỡ.
-- Giữ các thay đổi của bản 1.115: tắt cờ debuggable cho mọi kiểu build và dùng khoá ký riêng của VietKey (khác chữ ký bản 1.114 trở về trước nên lần đầu phải gỡ bản cũ rồi cài; hãy Sao lưu trước).
-
-## Mới trong 1.115
-- Tắt cờ gỡ lỗi (debuggable) cho mọi kiểu build, để app không còn xuất hiện trong "Chọn ứng dụng gỡ lỗi" của Tuỳ chọn nhà phát triển. Một số app ngân hàng (HSBC...) coi app debuggable là rủi ro.
-- Đổi khoá ký sang khoá riêng của VietKey, bỏ chứng chỉ "Android Debug" mặc định. Vì khác chữ ký nên bản này không cài đè lên bản cũ được: hãy Sao lưu trong app, gỡ VietKey bản cũ, cài bản này rồi Khôi phục. Từ bản sau cài đè bình thường.
-
-## Mới trong 1.114
-- Thử nghiệm cho app ngân hàng (HSBC): gỡ hai quyền REQUEST_INSTALL_PACKAGES và REQUEST_DELETE_PACKAGES khỏi app, đồng thời bỏ bộ cài tự động. Nếu HSBC vẫn chặn thì quay lại bản 1.113.
-- Nút Cập nhật nay chỉ tải APK mới về thư mục Tải xuống (tên VietKey-build<số build>.apk). Bạn mở file đó từ trình quản lý file hoặc trình duyệt rồi bấm Cài đặt để cài đè; có nút "Mở Tải xuống" để vào thẳng thư mục.
-- Khi bản mới khác chữ ký với bản đang cài: vẫn lưu APK vào Tải xuống, rồi mở trang thông tin app để bạn tự bấm Gỡ cài đặt (app không còn tự mở hộp thoại gỡ).
-
-## Mới trong 1.113
-- Gỡ hoàn toàn các chức năng dùng Trợ năng (Accessibility) vì làm một số app ngân hàng không chạy: xoá dịch vụ "VietKey gửi nhanh", quyền WRITE_SECURE_SETTINGS và ba dòng cài đặt liên quan (Gửi nhanh trong app chat, Gửi nhanh tự bật Trợ năng, Quyền tự bật Trợ năng qua ADB). Nút Gửi trên màn ghi âm vẫn dùng: ô có phím gửi/tìm/đi thì dùng đúng phím đó, còn lại gửi phím Enter (app chat như Zalo, Messenger cần bật "nhấn Enter để gửi"). Sau khi cài bản này, dịch vụ Trợ năng cũ tự biến mất khỏi Cài đặt > Trợ năng.
-
-## Mới trong 1.112
-- Sửa: chạm logo VietKey chỉ ẩn hoặc hiện các chú thích dưới mỗi nhóm cài đặt; dòng giải thích nhỏ ngay dưới tên từng chức năng luôn hiện, không bị ẩn theo.
-
-## Mới trong 1.111
-- Màn Cài đặt gọn hơn: gom các mục thành 5 nhóm thu gọn được (Gõ chữ; Giao diện bàn phím; Giọng nói, tiện ích & ghi tạm; Phản hồi khi gõ; Hệ thống: giao diện, sao lưu & cập nhật). Chạm thanh xanh để mở hoặc đóng, app nhớ trạng thái từng nhóm; mặc định chỉ mở nhóm Gõ chữ. Mục "Giao diện màn cài đặt" chuyển vào nhóm Hệ thống.
-- Rút gọn tên các dòng cài đặt dài: tên ngắn ở trên, phần giải thích chuyển xuống dòng chữ nhỏ bên dưới (chạm logo VietKey để ẩn hoặc hiện các dòng giải thích như các chú thích khác). Không đổi chức năng và không đổi khoá cài đặt nên cài đặt và file sao lưu cũ vẫn dùng được.
-
-## Mới trong 1.110
-- Thêm công tắc "Gõ tiếng Việt ở mọi ô" (Cài đặt > Kiểu gõ, mặc định tắt) để sửa lỗi không gõ được tiếng Việt ở ô tìm kiếm của Shopee: khi bật, ô tự khai báo không phải chữ (TYPE_NULL) hoặc kiểu email vẫn ghép dấu Telex / VNI như ô chữ thường, không bị ép sang English. Ô mật khẩu, ô số, điện thoại, ngày giờ giữ nguyên; ô email vẫn không học từ.
-
-## Mới trong 1.109
-- Ô PIN và ô chỉ nhập số: hiện bàn số riêng, phím lớn gồm 1-9, 0, nút xoá và nút Xong cao ba hàng (nút #+= mở trang số có ký hiệu, ABC về bàn chữ). Áp dụng cho ô số nguyên (kể cả mật khẩu số) và ô chữ có gợi ý là PIN, OTP, mã xác thực, CCCD / CMND. Ô số thập phân, điện thoại, ngày giờ vẫn dùng trang số có ký hiệu. Có công tắc trong Cài đặt > Tiện ích bổ sung (mặc định bật).
-
-## Mới trong 1.108
-- Tự chuyển sang bàn số: ô nhập ngày giờ (kiểu ngày tháng, giờ) nay mở thẳng bàn số như ô số và ô điện thoại, và chạm hai lần dấu cách không còn đổi thành dấu chấm ở các ô này.
-- Tự chuyển sang bàn số theo gợi ý của ô chữ: nếu gợi ý của ô cho thấy chỉ nhập số (ngày sinh, mã OTP / xác thực, số tiền, CCCD / CMND, số điện thoại) thì mở bàn số khi vừa chạm vào ô. Ô nhiều dòng, mật khẩu, email, hoặc gợi ý có chữ như "nội dung", "ghi chú", "tìm kiếm" thì giữ bàn chữ; ô tự khởi động lại giữa chừng không bị kéo ngược về bàn số khi bạn đã bấm ABC. Có công tắc trong Cài đặt > Tiện ích bổ sung (mặc định bật).
+## Mới trong 1.123
+- Cập nhật mã nguồn.
 
 ## Mới trong 1.107
-- Bảng emoji: vuốt ngang để tìm emoji nay trôi mượt. Nhả tay là lưới tiếp tục trôi theo đà rồi chậm dần (trước đây dừng khựng ngay khi nhả tay); chạm vào khi đang trôi thì giữ lại ngay mà không chọn nhầm emoji.
-- Bảng emoji: bỏ cú giật một đoạn nhỏ lúc bắt đầu vuốt; vẽ nhẹ hơn mỗi khung hình (không cấp phát bộ nhớ lặp lại, danh sách "thường dùng" được lưu sẵn, vị trí cột làm tròn theo điểm ảnh nên biểu tượng không nhoè khi đang trôi).
+- Thanh công cụ soạn thư và chữ ký: biểu tượng B / I / U vẽ lại đúng chuẩn; thêm căn trái / giữa / phải, chọn font, màu chữ, highlight.
+- Danh sách thư: thư chưa đọc tô đậm người gửi và tiêu đề; thêm một dòng nội dung, giãn dòng thoáng hơn; có kẹp giấy khi thư có tệp đính kèm.
 
 ## Mới trong 1.106
-- Ghi âm giọng nói: khi app chủ gửi tin và xoá sạch ô nhập (ví dụ bấm nút Gửi của Zalo, Messenger) trong lúc đang ghi âm hoặc đang tạm dừng, bàn phím dừng ghi âm luôn và đóng màn ghi âm, không còn chèn lại đoạn chữ cũ vào ô nhập.
-- Kết quả nhận diện đến trễ sau khi đã dừng, đóng hoặc xoá ghi âm bị bỏ qua hoàn toàn (mỗi lượt ghi âm có mã riêng), nên chữ của lượt cũ không bao giờ hiện lại.
+- Nhóm Mail tách 2 dòng: "Tên người · Tên Mail" và "Giao thức (POP3 / Exchange) · số mục".
+- Ô tìm kiếm ở tab Mail đổi thành "Tìm kiếm Mail"; nút nổi "Mail chưa đọc" đổi thành "Chưa đọc".
+- Khung danh sách bo 4 góc ở mọi tab: thẻ cuộn tới mép trên / dưới không còn bị cắt vuông.
 
 ## Mới trong 1.105
-- Xoá hẳn hai chức năng: giữ phím dấu , để mở ghi âm, và đọc lệnh dấu câu bằng giọng nói ("chấm", "phẩy", "chấm hỏi", "xuống dòng"...). Bàn phím vẫn tự thêm dấu chấm, phẩy theo ngữ cảnh câu nói. Giữ phím Mic ở hàng dưới vẫn nổi dấu , như cũ.
-- Thiết kế lại tiêu đề các mục trong Cài đặt cho nổi bật: thanh màu bên trái, chữ đậm màu xanh trên nền xanh nhạt (sáng / tối đều rõ).
+- Sửa lỗi cuộc gọi Zalo bị tách sai tên (hiện thành "[Cuộc"): bộ tách tên giờ chỉ nhận tên người thật, không nhận cụm "[Cuộc gọi ...]". Các mục đã bị đổi sai ở bản 1.104 được tự dọn lại một lần khi mở bản này.
 
 ## Mới trong 1.104
-- Bỏ khỏi Cài đặt hai công tắc "Giữ phím dấu , để mở ghi âm" và "Đọc lệnh dấu câu": hai chức năng này nay luôn bật.
-- Chạm logo VietKey ở đầu màn Cài đặt để ẩn / hiện tất cả dòng chú thích giải thích dưới mỗi mục (nhớ lựa chọn; dòng phiên bản vẫn luôn hiện).
+- Tên tài khoản Mail và số lượng thư ở ô Thư trở về chữ thường như cũ (bỏ tô đậm của 1.103).
+- Cuộc gọi thoại và video của Zalo không còn gom chung một chỗ: nằm đúng trong cuộc hội thoại của từng người gọi (cùng chỗ với tin nhắn của họ). Cuộc gọi nhỡ hiện dòng "Cuộc gọi thoại nhỡ" / "Cuộc gọi video nhỡ" màu đỏ, tên người gọi ở danh sách cũng đỏ. Các cuộc gọi Zalo đã gom từ trước được tự chuyển về đúng người một lần khi mở bản này.
 
 ## Mới trong 1.103
-- Vuốt lên từ phím xoá để đổi giao diện bàn phím theo vòng: Sáng, Tối, Auto (Auto theo chế độ tối của máy). Chữ nhỏ "Sáng" / "Tối" / "Auto" ở góc trên bên phải phím xoá cho biết chế độ đang dùng; lựa chọn được nhớ cho lần mở sau. Chữ đã xoá lúc chạm xuống phím được trả lại nguyên vẹn khi đó là cú vuốt lên. Không có công tắc trong Cài đặt.
+- Tên của Mail được đồng bộ từ máy chủ Exchange giống cách lấy avatar: tên tài khoản hiện kèm địa chỉ (ví dụ "Trần Quốc Huy · tranquochuy1@thaco.com.vn"), tên người gửi thay cho địa chỉ email trơ trụi ở danh sách thư và màn hình đọc thư. Tên lưu trên máy, làm mới sau 7 ngày; hộp thư POP3 giữ như cũ.
+- Dòng tên tài khoản và số lượng thư ở ô Thư được tô đậm.
 
 ## Mới trong 1.102
-- Màn Cài đặt có giao diện tối: mục "GIAO DIỆN MÀN CÀI ĐẶT" chọn Tự động (theo chế độ tối của máy) / Sáng / Tối. Áp dụng cho cả màn hình lẫn các hộp thoại.
-- Thêm mục "LỀ HAI BÊN (XOAY NGANG / TÁCH ĐÔI)": hai thanh trượt Lề trái và Lề phải (0 đến 60 dp) để chừa thêm khoảng trống ở mép, cho dễ bấm các phím sát hai mép. Có tác dụng khi xoay ngang và khi tách đôi (mỗi nửa dịch vào theo lề, phím tự thu vừa đủ).
+- Ảnh bên phải dòng thông báo luôn là ảnh của bài viết / nhật ký / bài đăng (kể cả khi người khác bình luận, thả cảm xúc hay đăng bài), không còn lấy avatar sang. Avatar chỉ nằm bên trái. Ứng dụng nhắn tin / mạng xã hội (Zalo, Facebook, Messenger, Telegram, SMS) không bao giờ lấy biểu tượng lớn làm ảnh bài; ảnh nào trùng avatar hoặc biểu tượng ứng dụng đều bị bỏ.
+- Zalo / Facebook không kèm ảnh bài thì VietHub vẫn tự mở bài để chụp ảnh như trước.
+- Ảnh bên phải đã lưu nhầm là avatar ở các bản trước được dọn một lần khi mở bản này.
+- Biểu tượng tệp đính kèm khớp định dạng tệp: Excel xanh lá chữ X, Word xanh dương chữ W, PowerPoint cam chữ P, PDF đỏ, CSV, nén (zip / rar / 7z), ảnh, âm thanh, video, văn bản... Hiện ở màn hình đọc thư và màn hình soạn thư; danh sách tệp trong nội dung thư dùng biểu tượng màu tương ứng (📗 Excel, 📘 Word, 📙 PowerPoint, 📕 PDF).
 
 ## Mới trong 1.101
-- Thêm mục "TỪ VIẾT TẮT" trong Cài đặt: tự tạo từ viết tắt của riêng mình (ví dụ "tn" thành "Thái Nguyên", "stk" thành số tài khoản hay dùng, "cx" thành cả câu chào). Chạm "Tạo và quản lý từ viết tắt" để thêm, sửa, xoá; có công tắc bật / tắt.
-- Gõ từ viết tắt rồi bấm dấu cách hoặc xuống dòng là bàn phím thay bằng nội dung đầy đủ. Không phân biệt hoa thường (gõ hoa chữ đầu thì nội dung cũng hoa chữ đầu), nội dung được nhiều dòng. Không thay ở ô mật khẩu, email, địa chỉ web.
-- Từ viết tắt được lưu trên máy và có trong file sao lưu / khôi phục.
+- Rà lại mọi ứng dụng được gom (Cuộc gọi, Tin nhắn, Facebook / Messenger, TikTok, Zalo, Telegram, các ứng dụng email):
+- Avatar thật: lấy từ biểu tượng lớn, ảnh người gửi (cả tin cũ trong cuộc trò chuyện) và ảnh trong giao diện tuỳ biến của thông báo (TikTok...); bỏ qua ảnh chỉ là biểu tượng của chính ứng dụng để không nhầm với avatar.
+- Hình ảnh: mọi ứng dụng đều thử lấy ít nhất một ảnh nếu thông báo có ảnh (BigPicture, ảnh gắn trong tin nhắn kể cả tin cũ, ảnh nền của thông báo đồng hồ, ảnh thu nhỏ không vuông, ảnh trong giao diện tuỳ biến), hiện ở danh sách và trong cuộc trò chuyện.
 
 ## Mới trong 1.100
-- Sửa lỗi biên dịch của bản 1.99 (không build được APK): một chỗ gọi hàm chụp ảnh hiệu ứng trượt ở màn ghi âm bị nhầm tham số sau khi thêm bộ ảnh dùng lại. Hiệu ứng chuyển tab mượt hơn của 1.99 giữ nguyên.
+- Menu email có bóng đổ và viền như thanh Tab cho dễ nhìn.
+- Dòng Tới / Cc: chạm vào email chỉ mở menu; danh sách người nhận ẩn / hiện bằng nút "Hiện / Ẩn" in đậm bên phải, đổi màu theo giao diện sáng / tối.
 
 ## Mới trong 1.99
-- Hiệu ứng trượt khi chuyển tab (chữ / số / ký hiệu / emoji / ghi tạm, nhóm emoji, dải dịch / tìm kiếm) mượt hơn, nhất là trên màn hình 120 Hz: tab mới được chụp sẵn một lần, mỗi khung hình chỉ còn dán hai ảnh thay vì vẽ lại cả bàn phím (trước đây còn vẽ thân bàn phím hai lần mỗi khung).
-- Hai ảnh chụp dùng cho hiệu ứng được dùng lại giữa các lần chuyển tab, không cấp phát vài MB mới mỗi lần nên không bị dọn bộ nhớ làm khựng giữa chừng.
+- Chạm vào email: menu "Sao chép email / Gửi thư mới" giờ là hộp nhỏ gọn hiện ngay tại chỗ chạm, không còn hộp thoại lớn che màn hình.
 
 ## Mới trong 1.98
-- Chữ gợi ý vuốt lên căn trái: chữ đầu tiên của nhãn nằm ngay trên phím cần vuốt, nhãn dài lấn sang bên phải (gần mép phải màn hình thì tự dịch vào cho đủ chữ).
-- Vuốt lên chỉ gợi ý tối đa 5 từ (trước là 8) cho đỡ rối mắt; từ phù hợp nhất được xếp trước, email / tên đăng nhập đã nhớ vẫn ưu tiên hơn từ thường.
+- Thông báo TikTok có ảnh bài đăng (vẽ bằng giao diện tuỳ biến của thông báo): VietHub thử dựng khung thông báo mở rộng để lấy ảnh lớn nhất về hiển thị cùng tin.
 
 ## Mới trong 1.97
-- Sửa lỗi bản 1.96 làm bàn phím văng ngay khi mở (mất phím): bước gộp từ mình hay gõ với kho từ mẫu khi xếp hạng gợi ý đọc vượt cuối danh sách. Đã sửa, và thêm lớp phòng hờ để lỗi xếp hạng gợi ý nếu có cũng không bao giờ làm sập bàn phím.
+- Nhận dạng địa chỉ email trong thư: chạm vào email (người gửi, Tới, Cc, hoặc trong nội dung thư) hiện menu "Sao chép email" và "Gửi thư mới" (mở soạn thư với người nhận điền sẵn).
 
 ## Mới trong 1.96
-- Học từ chặt hơn, không còn nhớ từ sai chính tả / gõ nhầm: tiếng Việt kiểm tra thêm quy tắc chính tả (âm tiết kết thúc c, ch, p, t phải có dấu sắc hoặc nặng, nên "đươc", "hoc" không được học; c / g / ng chỉ đứng trước e, ê, i khi viết k / gh / ngh). Tiếng English bỏ qua chữ gõ bừa trên hàng phím (asdf, hjkl, qwert...), nhiều phụ âm liền nhau, và chữ bị đảo hai ký tự của một từ quen (recieve, wiht...).
-- Từ chưa có trong kho mẫu phải do chính bạn gõ từ 2 lần mới được đưa vào gợi ý: từ gõ nhầm một lần không bao giờ hiện lại. Từ đã lỡ học một lần từ các bản trước cũng bị ẩn theo cách này.
-- Vừa gõ xong một từ (bấm dấu cách) mà xoá lùi vào sửa ngay thì lần học từ đó được gỡ đi, nên gõ sai rồi sửa lại không còn bị nhớ.
-- Mượt hơn, bớt khựng: lưu từ đã học và kho cá nhân chuyển sang luồng nền (trước đây ghi file ngay trên luồng giao diện, cứ vài từ lại khựng một nhịp); học thêm một từ không còn phải xếp lại cả kho từ mẫu; vuốt lên gợi ý English mình hay viết không còn xếp cả kho mỗi phím gõ; bỏ lần đọc ô nhập thừa mỗi khi bấm dấu cách ở ô không học email / số; bóng phím Shift / Xoá / Enter dựng một lần thay vì mỗi khung hình.
+- Màn hình đọc thư: khung nội dung thư bo tròn cho đồng bộ với đầu thư.
+- Ảnh đại diện người gửi thư: tự lấy từ máy chủ Exchange nếu người đó có ảnh, hiện ở màn hình đọc thư, danh sách thư và khi trả lời. Người không có ảnh vẫn dùng avatar chữ cái. (Hộp thư POP3 không có ảnh trên máy chủ.)
 
 ## Mới trong 1.95
-- Vuốt lên gợi ý cả CỤM, không chỉ từ đơn: từ hay đi liền nhau (cụm quen dùng, tên địa danh, tên hãng xe) được nối thành một nhãn đủ chữ, ví dụ "Thái Nguyên", "Kia Morning", "cảm ơn anh chị".
-- Email / tên đăng nhập đã nhớ hiện NGUYÊN chuỗi trên phím vuốt lên (ví dụ "tranquochuy1"), ưu tiên hơn từ thường; chạm vuốt là điền cả chuỗi. Ô tên đăng nhập còn trống cũng gợi ý các mục hay dùng.
-- Nhãn vuốt lên không bao giờ bị cắt hay thu nhỏ: nhãn dài lấn sang chỗ phím bên cạnh, không còn chỗ thì xếp lên dòng thứ hai ngay phía trên, nhãn không hiện được thì cũng không chọn nhầm.
-- Kho từ có sẵn lớn hơn nhiều: hơn 700 từ tiếng Việt thông dụng, hơn 800 từ tiếng Anh thông dụng, hơn 140 câu hay dùng khi bán xe / nhắn tin công việc, và hơn 300 tên riêng (63 tỉnh thành, địa danh Thái Nguyên / Hà Nội, hãng xe và đời xe KIA, MAZDA, HOWO Sitrak, Hyundai, Toyota, Ford, VinFast..., ngân hàng, ứng dụng). Tên riêng tự viết hoa đúng.
-- Gõ tiếng Việt mà chữ không phải đầu của từ tiếng Việt nào thì gợi ý thêm từ tiếng Anh thông dụng.
-- Sửa giật lag khi bật cả vuốt lên và thanh gợi ý: bỏ tính lại cả kho từ ở mỗi phím gõ (nhớ sẵn bỏ dấu và xếp hạng), tính bố cục nhãn một lần thay vì mỗi khung hình, chỉ đọc văn bản trước con trỏ một lần mỗi phím, nạp sẵn kho từ ở luồng nền lúc mở bàn phím.
+- Sửa lỗi chạm thông báo gom trên thanh thông báo chỉ mở VietHub: nay mở thẳng cuộc trò chuyện (hoặc ứng dụng) tương ứng, và tin đó được đánh dấu đã đọc.
+- Biểu tượng VietHub trên thanh thông báo khớp với biểu tượng ứng dụng: thông báo "VietHub đang nhận thư" dùng cùng biểu tượng; icon lớn của VietHub vẽ giống icon trên màn hình chính.
 
 ## Mới trong 1.94
-- Chữ gợi ý vuốt lên giữ nguyên cỡ, không thu nhỏ, không cắt "…": nhãn dài lấn sang chỗ phím bên cạnh, các nhãn cạnh nhau tự dạt ra cho khỏi đè. Hàng quá chật thì ẩn bớt nhãn của từ ngắn nhất.
+- Giao diện tối: nút "Mail chưa đọc" và "New Mail" cùng kiểu với thanh Tab.
 
 ## Mới trong 1.93
-- Sửa chữ gợi ý vuốt lên bị cắt ("Tranq…"): nhãn nay được rộng hơn phím để hiện đủ chữ, các nhãn cạnh nhau tự dạt ra cho khỏi đè; chật quá mới thu nhỏ chữ (tối thiểu 8,5dp), hết cách mới rút gọn.
-- Sửa học thiếu ký tự: một số app trả chữ trễ nên từ vừa gõ xong bị học thiếu ký tự cuối (ví dụ "Tranquoc" thành "Tranquo"); nay học theo đúng chữ bộ gõ đã chốt. Từ lạ (tên riêng, thương hiệu) được học tới 24 chữ cái (trước là 14).
+- Thông báo gom: mỗi dòng có icon của ứng dụng tương ứng; thông báo VietHub dùng icon giống Launcher.
 
 ## Mới trong 1.92
-- Dải gợi ý không còn cắt chữ bằng "…": chữ nào không vừa ô thì các ô khác nhường chỗ (ô rỗng thu lại, vẫn chưa đủ thì ô dài chiếm cả dải) và chữ được thu nhỏ vừa phải để hiện đủ.
-- Sửa lỗi gợi ý thiếu: tên đăng nhập có chữ số (ví dụ "tranquochuy1") không còn bị học thành từ "tranquochuy". Chữ liền với số, "_" hoặc "@" không được học như từ thường; những mảnh đã lỡ học sẽ tự gỡ ngay khi bạn gõ xong email / tên đăng nhập đó (hoặc lần mở bàn phím sau).
-- Tên đăng nhập có cả chữ lẫn số được nhớ ở mọi ô chữ (không cần nhãn "đăng nhập"); ở ô đăng nhập gợi ý ngay từ lần sau; ở ô thường cần đã dùng 2 lần mới gợi ý.
+- Tab Mail hiện toàn bộ thư, không còn giới hạn 10 thư và nút "Xem thêm".
+- Thư cuối danh sách không còn bị hai nút nổi che.
 
 ## Mới trong 1.91
-- Gợi ý email / số điện thoại / tên đăng nhập quá dài so với ô thì tự chiếm cả dải gợi ý (các ô kia tạm ẩn) để hiện đủ, không còn bị cắt thành "tranquoch…".
-- Sửa: tên đăng nhập, email gõ xong có thể bị nhớ thiếu ký tự cuối (ví dụ "tranquochuy1" thành "tranquochuy") do một số app trả chữ trễ một ký tự; nay đọc lại chữ ngay lúc chốt.
+- Tab Mail có huy hiệu số thư chưa đọc.
+- Nút nổi "Mail chưa đọc" ở tab Mail để lọc thư chưa đọc (bấm lại để xem tất cả).
 
 ## Mới trong 1.90
-- Tự nhớ email, số điện thoại di động và tên đăng nhập bạn hay gõ, rồi gợi ý trên dải gợi ý ở mọi ô chữ (không chỉ ô email): gõ vài ký tự đầu là hiện, ô gợi ý được nới rộng để hiện đủ nội dung. Chạm để điền cả chuỗi. Không nhớ mật khẩu hay dãy số dài (số tài khoản, số thẻ); không học ở ô mật khẩu, tab ẩn danh, app ngân hàng.
-- Tên riêng, địa danh, thương hiệu (Đà Nẵng, Toyota, VinFast...) viết hoa giữa câu từ 2 lần thì được nhớ cả cách viết hoa, gợi ý ra đúng chữ hoa; từ viết hoa kiểu này chỉ cần gặp 2 lần (thay vì 3) là được học.
-- Cài đặt > Gợi ý từ: thêm công tắc "Gợi ý email, số điện thoại, tên đăng nhập mình hay gõ" (mặc định bật). Dữ liệu mới nằm trong file sao lưu / khôi phục.
+- Ảnh bài đăng Zalo / Facebook: gắn đúng bài, lấy thêm ảnh thu nhỏ của thông báo.
+- Tự mở bài và chụp lấy ảnh khi thông báo không kèm ảnh (cần bật Trợ năng, Android 11+). Tắt được trong Cài đặt.
 
 ## Mới trong 1.89
-- Gõ tiếng Việt vẫn gợi ý tối đa 2 từ English mình hay viết trên các phím vuốt lên còn trống (từ tiếng Việt luôn được xếp trước). Chữ English gõ khi đang ở chế độ Việt (bộ gõ tự trả lại chữ gốc) được học vào bộ English sau khi gặp 2 lần; từ chỉ hiện khi đã gặp từ 2 lần trở lên, và theo ngữ cảnh (từ liền trước) khi chưa gõ chữ nào.
-- Cài đặt > Gợi ý từ: thêm công tắc "Gõ tiếng Việt vẫn gợi ý vài từ English mình hay viết (vuốt lên)" (mặc định bật; cũng tắt theo nếu tắt "Gợi ý English").
+- Sửa lỗi thư chưa mở bị tự chuyển thành đã đọc và mất thông báo. Thư chỉ thành đã đọc khi bạn mở thư (hoặc tự bấm đánh dấu đã đọc).
+- Thông báo thư được giữ lại cho tới khi đọc hết thư chưa đọc.
 
 ## Mới trong 1.88
-- Tinh giản code, không đổi chức năng: gộp đoạn kiểm tra quyền micro và đoạn vẽ nút đóng bị lặp, bỏ hàm / biến / import không còn dùng.
-- Màn ghi âm vẽ nhẹ hơn: nền chuyển màu và các biểu tượng nút được dựng một lần rồi dùng lại thay vì tạo mới mỗi khung hình.
+- Nút nổi "New Mail" (nền xanh nhạt) ở tab Mail để soạn thư mới.
+- Chữ ký (Cài đặt > Hộp thư > Chữ ký): dạng HTML hoặc Plain, chèn được ảnh, bật/tắt riêng cho thư mới và trả lời / chuyển tiếp.
 
 ## Mới trong 1.87
-- Vào màn ghi âm: chữ tiên đoán trên phím mờ dần rồi mất hẳn trước (khoảng 0,15 giây), xong mới trượt vào màn ghi âm; khi thoát ghi âm, chữ tiên đoán hiện lại mờ dần sau khi hiệu ứng kết thúc.
+- Sửa lỗi biên dịch của tính năng đồng bộ lịch Exchange (bản 1.85 và 1.86 không build được).
 
 ## Mới trong 1.86
-- Bấm micro (nút trên thanh công cụ hoặc phím micro ở bàn phím) cũng có hiệu ứng trượt ngang mượt như đổi tab: bàn phím trượt sang trái, màn ghi âm trượt vào từ bên phải.
+- Gợi ý email khi gõ Tới / Cc giống Edison Mail (hộp thư Exchange): vừa gõ vài chữ của tên là hiện gợi ý ngay từ danh bạ Exchange đã tải về, đồng thời tìm trực tiếp trong danh bạ chung của công ty (GAL) trên máy chủ. Danh bạ gợi ý tự bật, không cần cấp quyền; ghi vào danh bạ điện thoại và đồng bộ lịch vẫn là tuỳ chọn riêng (mặc định tắt).
 
 ## Mới trong 1.85
-- Thoát giao diện ghi âm (vuốt xuống, X, Sửa, Gửi) có hiệu ứng mượt: màn ghi âm trượt xuống và mờ dần, bàn phím chữ hiện dần từ mờ nhoè tới rõ nét.
+- Thanh nút nổi (Quay lại, Trả lời, Chuyển tiếp, Huỷ, Gửi): chữ luôn đậm và icon nét đậm hơn.
+- Mới: Cài đặt > Hộp thư > “Danh bạ và lịch Exchange”. Đồng bộ danh bạ Exchange (dùng để gợi ý địa chỉ khi gõ Tới / Cc, tuỳ chọn ghi vào danh bạ điện thoại) và lịch Exchange (vào lịch riêng “Exchange (VietHub)” trong ứng dụng Lịch, chỉ đọc; chọn lấy 1, 3 hoặc 6 tháng sắp tới). Có nút Đồng bộ ngay và nút gỡ dữ liệu đã ghi; tự cập nhật nền cùng lúc kiểm tra thư. Chỉ đọc từ máy chủ, không sửa gì trên Exchange.
 
 ## Mới trong 1.84
-- Ở giao diện ghi âm, vuốt xuống ở bất kỳ đâu trên màn ghi âm để về bàn phím chữ (giữ chữ đã nhận, như bấm nút X).
+- Thư mới: sửa lỗi hiện 2 thông báo (thêm dòng “Mail” của huy hiệu); nay chỉ còn thông báo thư mới (người gửi + tiêu đề). Số chưa đọc trên biểu tượng vẫn tính cả thư.
+- Thông báo thư mới dùng biểu tượng phong bì (nhỏ và lớn) để dễ nhận ra là Mail.
 
 ## Mới trong 1.83
-- Cài đặt > Nhận diện giọng nói: thêm công tắc "Hiện nút Gửi trong giao diện ghi âm". Bật: giữ nguyên Gửi, Xóa, Sửa như cũ. Tắt: nút Sửa thế vào vị trí nút Gửi, nút Xóa giữ nguyên chỗ.
-- Mở màn ghi âm lần đầu hiện "Chạm để bắt đầu" thay vì "Đã tạm dừng".
+- Bật Push mail: thông báo “VietHub đang nhận thư” không còn bật lên (banner) mỗi lần mở app; thông báo chạy nền nay ở mức im lặng nhất (thu gọn, không hiện trên màn hình khóa, không biểu tượng thanh trạng thái).
 
 ## Mới trong 1.82
-- Bỏ "Chế độ AI" khỏi nút Tìm kiếm Google (Google luôn hỏi xác nhận và chờ vài giây nên không tìm tức thì). Công cụ mặc định giờ là Google; ai đã chọn Chế độ AI trước đây sẽ tự về Google.
-- Bấm micro chỉ mở màn ghi âm ở trạng thái chờ ("Đã tạm dừng"), không tự ghi âm nữa; chạm nút micro giữa màn hình để bắt đầu nói.
-- Chạm vào dải sóng âm để tạm dừng hoặc nói tiếp (như nút micro giữa màn hình).
+- Cài đặt thư và đồng bộ: chia thành các mục có tên rõ ràng “Chung (POP3 và Exchange)”, “Riêng POP3” và “Riêng Exchange” (kèm nhãn đang dùng hoặc không áp dụng cho hộp thư hiện tại); chu kỳ hỏi máy chủ chuyển sang mục riêng POP3, mục riêng Exchange giải thích cách nhận thư tức thì.
+- Thư không còn hiện ở tab Tất cả và tab Ứng dụng nữa vì đã có tab Mail riêng (tab Chưa đọc vẫn tính cả thư chưa đọc).
 
 ## Mới trong 1.81
-- Chế độ AI giờ mở bằng ứng dụng Google trước (nhanh hơn, không phải chờ Chrome khởi động); máy không có ứng dụng Google hoặc ứng dụng không nhận địa chỉ này thì tự dùng Chrome như cũ.
+- Giữ nguyên tên tệp đính kèm khi chuyển tiếp hoặc trả lời thư: đọc đúng tên tệp có dấu do Gmail, Apple Mail, Thunderbird mã hoá (RFC 2231) thay vì rơi về tên mặc định; khi gửi đi, tên có dấu được mã hoá để Outlook/Exchange, Gmail... đều hiển thị đúng thay vì bị đổi dấu thành “_”; ảnh nhúng trong thư gốc cũng giữ tên gốc.
 
 ## Mới trong 1.80
-- Sửa lỗi Chế độ AI (công cụ mặc định của nút Tìm kiếm Google) mở ra nhưng không tự tìm từ khoá đã gõ: dùng địa chỉ Chế độ AI đầy đủ để Google chạy tìm ngay.
-- Nút chọn công cụ ghi rõ "Chế độ AI" thay vì "AI".
+- Exchange nhận thư tức thì: khi bật Push mail, VietHub giữ kết nối EWS streaming với máy chủ và được báo ngay khi có thư mới, tải về trong vài giây (không còn phải hỏi theo chu kỳ). Mất kết nối thì tự nối lại, cứ 5 phút kiểm tra bù một lần phòng lỡ thông báo; sai mật khẩu thì dừng để không khoá tài khoản.
 
 ## Mới trong 1.79
-- Nút Tìm kiếm Google thêm công cụ thứ 5 là "Chế độ AI" của Google (mở bằng Chrome, trả lời bằng AI), và đặt làm mặc định. Bấm nút tên công cụ để đổi sang Google / Chrome / YouTube / Maps khi cần. Nếu Chế độ AI chưa có cho tài khoản hoặc khu vực của bạn thì Google tự hiện kết quả tìm kiếm thường.
-- Ô địa chỉ web và ô tìm kiếm không còn tự chuyển sang English; chỉ ô mật khẩu và ô email mới tạm chuyển.
+- Cài đặt thư: tách phần kiểm tra thư mới, đồng bộ, dạng thư, bố cục và push mail ra mục riêng “Cài đặt thư và đồng bộ” nằm ngay dưới Exchange, dùng chung cho POP3 và Exchange. Bên trong POP3 và Exchange giờ chỉ còn thông tin tài khoản và máy chủ.
 
 ## Mới trong 1.78
-- Ô nhập email và địa chỉ web cũng tự tạm chuyển sang English như ô mật khẩu (phím cách hiện EN, gõ thẳng không qua Telex/VNI); rời ô là tự về lại ngôn ngữ đang chọn. Gợi ý từ và tự viết hoa ở các ô này giữ nguyên.
+- Thêm hộp thư Exchange riêng của công ty (kiểu Edison Mail): Cài đặt > Tin nhắn > “Thêm hộp thư Exchange” với Email, Mật khẩu, Máy chủ, Domain, Tên đăng nhập; đồng bộ Hộp thư đến, đọc thư, trả lời và soạn thư mới qua EWS (HTTPS, đăng nhập Basic hoặc NTLMv2 có hỗ trợ Extended Protection).
+- Exchange: có nút Thử kết nối, tin cậy chứng chỉ nội bộ của công ty bằng vân tay SHA-256, và tự dừng thử lại khi sai mật khẩu để không làm khoá tài khoản. VietHub chỉ đọc và gửi thư, không xoá thư trên máy chủ.
+- VietHub vẫn dùng một hộp thư duy nhất: thêm Exchange sẽ thay hộp thư POP3 hiện tại (và ngược lại), các thư đã tải của hộp thư cũ được dọn đi.
 
 ## Mới trong 1.77
-- Vuốt lên trên phím Shift để bật caps lock ngay (icon Shift chuyển cam có gạch dưới); chạm Shift một lần để về bình thường. Chạm đúp Shift vẫn bật caps lock như cũ.
-- Ô nhập mật khẩu tự nhận diện và tạm chuyển sang English (phím cách hiện EN, gõ thẳng không qua Telex/VNI); rời ô là tự về lại ngôn ngữ bạn đang chọn (VN). Trong ô mật khẩu cũng tắt tự viết hoa đầu câu và gợi ý từ. Nếu bạn tự đổi ngôn ngữ ngay trong ô đó thì giữ theo lựa chọn của bạn.
+- Thiết kế lại độ cao thanh nút ở đáy: Quay lại / Trả lời / Chuyển tiếp (màn hình đọc thư) và Huỷ / Gửi (màn hình soạn thư) cao bằng thanh “Đọc hết / Xoá tất cả” (thanh 46dp, mỗi nút cao 38dp), thay cho kiểu thấp 36dp trước đó.
 
 ## Mới trong 1.76
-- Phím cách hiện ngôn ngữ đang chọn: chữ VN hoặc EN nhỏ, in đậm, ở góc trên bên phải phím để nhận biết nhanh.
+- Sửa lỗi biên dịch ở gợi ý danh bạ (MailContacts) làm bản 1.75 build APK thất bại.
 
 ## Mới trong 1.75
-- Nút ⊞ không còn tự thu lại sau khi chọn tiện ích: dải tiện ích chỉ thu khi bạn bấm lại ⊞; trạng thái xổ / thu được giữ nguyên khi đổi ô nhập.
+- Thanh nút nổi ở đáy (đọc thư / soạn thư) thấp đi một nửa (khoảng 36dp): icon và nhãn xếp ngang trong một viên thuốc gọn.
+- Soạn thư: ô Tới / Cc có gợi ý địa chỉ khi gõ (tìm không phân biệt dấu) từ người gửi trong hộp thư, địa chỉ đã từng gửi tới và email trong danh bạ điện thoại (hỏi quyền đọc danh bạ một lần; từ chối thì vẫn dùng hai nguồn đầu). Chọn gợi ý chỉ chèn địa chỉ; nhiều người nhận cách nhau bằng dấu phẩy.
 
 ## Mới trong 1.74
-- Thanh công cụ gọn hơn với nút ⊞ ở bên trái: ngoài thanh chỉ còn Bảng ghi tạm và Micro; bấm ⊞ thì các tiện ích còn lại (Dịch, Tìm Google, Tính trả góp, Quét QR và các nút sau này) xổ ngang ra cùng hàng, trượt từ ⊞ sang phải lần lượt từng nút, rõ dần và phóng to nhẹ, ⊞ xoay 90°. Chọn xong một tiện ích thì dải tự thu lại; ⊞ có chấm xanh khi có tiện ích đang chạy mà dải đang thu.
-- Cài đặt > Tiện ích bổ sung: thêm công tắc "Gom tiện ích vào nút ⊞" (mặc định bật; tắt để trở lại thanh trải đủ các nút như trước). "Sắp xếp thanh công cụ" vẫn dùng để đổi thứ tự các nút.
+- Chuyển các nút Quay lại / Trả lời / Chuyển tiếp (màn hình đọc thư) và Huỷ / Gửi (màn hình soạn thư) xuống đáy, dạng thanh nổi giống thanh Tab: thẻ bo tròn đổ bóng, icon phẳng nét mảnh ở trên và nhãn ở dưới; Gửi là ô xanh đặc. Khi mở bàn phím ở màn hình soạn, thanh thu gọn còn icon để nhường chỗ.
 
 ## Mới trong 1.73
-- Sửa lỗi sao chép số điện thoại không hiện nút Dán nhanh: nhận thêm các kiểu sao chép số điện thoại của một số ứng dụng (liên kết tel:, nội dung không khai báo kiểu văn bản); nút không còn bị mất khi bàn phím bật tắt thoáng qua lúc đổi ô nhập hay đổi cửa sổ, mà giữ tối đa 3 phút kể từ lúc sao chép (hoặc tới khi bạn dán / bấm ×).
-- Thiết kế lại thanh Dán nhanh cho đẹp hơn, kích thước giữ nguyên: viên thuốc nền xanh nhạt viền mảnh, biểu tượng bảng ghi tạm 3D, chữ "Dán" xanh đậm cùng vạch ngăn và phần xem trước, ảnh có viền trắng, nút × thành chấm tròn.
+- Thanh nút Quay lại / Trả lời / Chuyển tiếp (màn hình đọc thư) và Huỷ / Gửi (màn hình soạn thư) làm lại cùng kiểu thanh “Đọc hết / Xoá tất cả”: thẻ trắng bo tròn cao 46dp, ô nền nhạt bo 18, icon phẳng nét mảnh như thanh Tab, hiệu ứng nảy khi bấm. Gửi là ô xanh đặc.
 
 ## Mới trong 1.72
-- Phím ABC thiết kế lại giống phím 123: ba chữ A B C 3D nổi khối, mỗi chữ một màu (đỏ, xanh lá, xanh dương), cả ở bàn phím chính lẫn hàng dưới bảng emoji.
+- Đồng bộ nút trên đầu màn hình đọc thư và màn hình soạn thư: Quay lại, Huỷ, Trả lời, Chuyển tiếp, Gửi cùng dạng viên thuốc bo tròn đổ gradient bóng, chữ trắng đậm, có bóng nổi (Gửi/Trả lời xanh dương, Chuyển tiếp xanh lá, Quay lại/Huỷ xám).
 
 ## Mới trong 1.71
-- Phím 123 thiết kế lại: ba chữ số 3D nổi khối, mỗi số một màu (đỏ, xanh lá, xanh dương), nền phím giữ nguyên.
-- Phím xuống dòng đổi sang biểu tượng Enter (⏎) 3D màu xanh giống phím Shift, nền phím cùng màu các phím chức năng. Khi ứng dụng yêu cầu nút hành động (Gửi, Tìm...) vẫn hiện chữ trắng trên nền xanh để dễ đọc.
+- Thêm nút “Chuyển tiếp” ở màn hình đọc thư: mở màn hình soạn với tiêu đề “Fwd: …”, khối “Thư được chuyển tiếp” (Từ, Ngày, Tiêu đề, Tới, Cc), tự đính kèm lại các tệp của thư gốc; ô Tới để trống để nhập người nhận.
+- Đổi biểu tượng Trả lời và Chuyển tiếp sang kiểu 3D bóng (xanh dương / xanh lá), hiện thành nút có nhãn ở đầu màn hình đọc thư.
 
 ## Mới trong 1.70
-- Chỉnh lại màu nền phím Shift, Xoá, Xuống dòng cho ăn khớp bảng màu chung: Shift và Xoá dùng lại màu phím chức năng của giao diện, chỉ giữ icon 3D làm điểm nhấn; Xuống dòng là màu phím chức năng pha nhẹ xanh dương. Bóng sáng trên phím dịu hơn.
+- Trả lời thư có màn hình soạn riêng dạng HTML, bố cục giống thư nhận được: ô Từ / Tới / Cc / Tiêu đề, thanh định dạng (đậm, nghiêng, gạch chân, danh sách, liên kết), tự trích nội dung thư gốc (bật/tắt được), chèn ảnh vào thân thư và đính kèm nhiều tệp (tối đa 18 MB). Thư gửi đi gồm cả bản HTML lẫn bản chữ thuần.
 
 ## Mới trong 1.69
-- Phím Shift và phím Xoá nổi bật hơn: biểu tượng đổi sang dạng 3D đa sắc giống các biểu tượng trên thanh công cụ, nền phím có màu riêng và bóng sáng nổi khối. Shift màu xanh khi tắt, chuyển cam khi viết hoa một lần, cam đậm kèm gạch dưới khi caps lock; Xoá màu đỏ nhạt (cũng áp dụng ở hàng dưới bảng emoji).
-- Phím xuống dòng có nền xanh lá nhạt kèm bóng sáng để có điểm nhấn; khi ứng dụng yêu cầu kiểu nút xanh (Gửi, Tìm...) vẫn giữ nền xanh dương như cũ. Có cả giao diện sáng và tối.
+- Tab Mail mặc định chỉ hiện 10 thư gần nhất; bấm “Xem thêm” để hiện tất cả, “Thu gọn” để quay lại 10 thư. Tìm kiếm vẫn hiện mọi thư khớp.
 
 ## Mới trong 1.68
-- Nhắc cập nhật: VietKey tự kiểm tra ngầm khoảng 6 giờ một lần và hiện thông báo khi có bản mới, không cần vào Cài đặt bấm kiểm tra nữa. Mỗi bản mới chỉ báo một lần; chạm thông báo để mở mục Cập nhật. Bật/tắt ở Cài đặt > Cập nhật > "Nhắc khi có bản mới" (mặc định bật; Android 13 trở lên sẽ hỏi quyền thông báo). Lịch kiểm tra tự đặt lại sau khi khởi động máy và sau khi cập nhật app.
-- Thanh tiến trình tải bản cập nhật đổi thành sóng âm: các thanh đứng nhấp nhô chạy sóng, phần đã tải màu xanh và dừng đúng theo % tải, phần chưa tải xám đứng yên.
-- Changelog của bản đang cài luôn nằm trong mục Cập nhật (đóng gói ngay trong APK) nên không mất đi sau khi cập nhật hay khi mất mạng; thêm hàng "Lịch sử thay đổi" để xem toàn bộ các bản trước.
+- Chạm vào một thư trong tab Mail mở thẳng màn hình đọc thư đầy đủ (kiểu Outlook), bỏ bước hộp thoại trung gian và thao tác chạm “Mở thư đầy đủ”.
 
 ## Mới trong 1.67
-- Sắp xếp thanh công cụ (Cài đặt > Tiện ích bổ sung) đổi sang kéo thả: giữ biểu tượng ≡ ở cuối mỗi hàng rồi kéo lên xuống, các hàng khác tự trượt nhường chỗ, thả tay là lưu ngay. Bỏ hai nút ▲ ▼. Vẫn có nút "Mặc định"; bánh răng cài đặt luôn cố định ở góc phải.
+- Màn hình đọc thư làm lại theo kiểu Outlook trên máy tính: đầu thư có tiêu đề lớn, ảnh chữ cái người gửi, địa chỉ, ngày giờ, dòng Tới và Cc (chạm để mở rộng); tệp đính kèm là các thẻ ngay dưới đầu thư (chạm để Mở hoặc Lưu); thanh vàng báo ảnh từ web đã bị chặn kèm nút “Tải ảnh”; nút “Trả lời” ngay trong thư.
+- Thân thư dàn ở bề rộng máy tính (860 px) rồi thu nhỏ vừa màn hình, nền trắng, phóng to bằng hai ngón hoặc chạm đúp. Nút “Bố cục” đổi sang chữ vừa màn hình điện thoại; nút “Dạng” đổi HTML / Plain.
+- Cài đặt > Hộp thư > Đồng bộ thư: thêm “Bố cục khi xem thư” (Như Outlook PC / Vừa màn hình), mặc định Như Outlook PC.
 
 ## Mới trong 1.66
-- Tự nhận mã QR trong ảnh chụp màn hình: khi bàn phím lưu ảnh chụp màn hình mới, nó kiểm tra ngay trên máy (không gửi ảnh đi đâu) xem ảnh có mã QR không. Nếu có, trên thanh công cụ hiện nút "Quét QR" (cạnh nút "Dán ảnh" nếu đang hiện, có dấu × để bỏ qua); chạm vào là ra ngay thông tin chuyển khoản hoặc nội dung mã, không cần mở máy ảnh hay chọn ảnh. Nút tự ẩn sau 3 phút.
-- Cài đặt > Tiện ích bổ sung: thêm công tắc "Tự nhận mã QR trong ảnh chụp màn hình". Tính năng dùng chung với "Tự lưu ảnh chụp màn hình vào bảng ghi tạm" nên cần bật mục đó và cấp quyền ảnh; cần bật nút Quét QR trên thanh công cụ.
-- Tách phần đọc QR từ ảnh ra QrDecode.kt dùng chung cho màn quét QR và việc tự nhận QR trong ảnh chụp.
+- Sửa lỗi hộp thư có 66 thư nhưng chỉ đồng bộ một phần: bản cũ đã đánh dấu “đã thấy” cả những thư chưa tải về nên không bao giờ lấy lại. Lần chạy đầu của bản này tự quét lại toàn bộ hộp thư (thư đã có được giữ nguyên), mặc định lấy tất cả thư.
+- Sửa lỗi quét lại bị ghi đè khi push mail đang chạy cùng lúc với lúc bấm Lưu ở Cài đặt.
+- Mỗi thư là một dòng riêng trong tab Mail (trước đây thư cùng người gửi bị gộp thành một dòng nên nhìn như thiếu thư). Thư trả lời vẫn nằm cùng dòng với thư gốc.
+- Cài đặt > Hộp thư > Đồng bộ thư: thêm “Dạng thư” HTML (đầy đủ) hoặc Plain (chữ thuần, bỏ ảnh nhúng khi tự tải); khi xem thư có nút chuyển qua lại giữa HTML và Plain.
+- Hiện số thư trên máy chủ và số thư đã đồng bộ về máy, kèm nút “Đồng bộ lại toàn bộ thư”.
+- Mặc định mới: đồng bộ tất cả thư, giới hạn 10 MB mỗi thư.
 
 ## Mới trong 1.65
-- Chữ tiên đoán trên phím: khi hiệu ứng trượt ngang đổi trang (chữ / số / ký hiệu) kết thúc thì chữ tiên đoán mới mới hiện, mờ dần từ trong suốt lên rõ. Trong lúc đang trượt, chữ tiên đoán được ẩn đi (trước đây đứng yên đè lên trang đang trượt), nên cảm giác chuyển trang liền mạch hơn.
-- Thêm "Sắp xếp thanh công cụ" (Cài đặt > Tiện ích bổ sung): chạm ▲ ▼ để đổi vị trí các nút ghi tạm, micro, dịch, Google, trả góp, QR; nút bánh răng cài đặt luôn cố định ở góc phải. Thứ tự lưu ngay, có trong file sao lưu, có nút "Mặc định" để về thứ tự ban đầu. Nút mới ở các bản sau tự nối vào cuối.
-- Tự động nâng phiên bản mỗi bản cập nhật: số phiên bản và số build chỉ khai báo ở version.properties (app/build.gradle đọc từ đó). Chạy python3 tools/release.py để nâng phiên bản, tự thêm mục "Mới trong ..." vào README từ changes/NEXT.md và đóng gói zip VietKeyboard-v1_N.zip. Build sẽ báo lỗi nếu README chưa có mục của phiên bản hiện tại (bỏ qua bằng -PskipVerify=true); CI vẫn ghi đè số build bằng -PverCode=N.
+- Tab Mail: dòng đầu mỗi thư có biểu tượng thư nhỏ kèm tên tài khoản nhận thư (nhóm Mail trong tab Tất cả cũng hiện tài khoản); biểu tượng ứng dụng Mail riêng thay cho biểu tượng Android mặc định.
+- Cài đặt > Hộp thư > mục “Đồng bộ thư”: chọn lấy thư cũ trong 30 ngày gần đây hoặc tất cả; chuyển sang “Tất cả” sẽ quét lại để lấy thêm thư cũ (thư đã có không bị tải lại).
+- Giới hạn dung lượng mỗi thư khi đồng bộ: 2 MB, 5 MB, 10 MB hoặc tối đa (25 MB). Thư lớn hơn chỉ tải phần đầu, chạm vào thư để tải đầy đủ.
+- Tuỳ chọn tự động tải toàn bộ thư và tệp đính kèm xuống máy khi đồng bộ (mở thư không cần mạng); bật sau cũng tự tải nốt các thư đã có.
+- Đồng bộ nhiều thư chia theo lượt (mới nhất trước), thư chưa kịp tải sẽ được lấy tiếp ở lượt sau thay vì bị bỏ qua.
 
 ## Mới trong 1.64
-- Thanh công cụ: chỉ một chức năng hoạt động tại một thời điểm (ghi tạm, micro, dịch, Gemini/Google, vay, QR). Mở chức năng nào thì tự đóng các chức năng còn lại.
-- Đổi tab trôi ngang mượt (300ms, giảm tốc dần): giữa các trang chữ / số / ký hiệu / emoji / ghi tạm, giữa các nhóm emoji (hướng trôi theo vị trí tab), và dải dịch / tìm kiếm / gợi ý.
-- Bảng emoji: tiêu đề nhóm (ví dụ "ĐỒ ĂN") chuyển từ giữa thanh công cụ xuống ngay dưới thanh công cụ, căn góc trên bên trái cho dễ nhìn (khi dải gợi ý đang tắt).
+- Sửa lỗi tab Mail trống dù “Thử nhận thư” báo có thư trên máy chủ: thư POP3 bị bộ lọc ứng dụng ẩn đi. Nay thư luôn hiện ở tab Mail, tab Tất cả và được tính vào số chưa đọc.
+- Thư cũ hơn số ngày lưu (mặc định 30 ngày) không còn bị xoá ngay sau khi tải về.
+- Dòng chú thích khi chưa có thư hiện đúng chu kỳ kiểm tra (theo push mail) và nhắc kéo xuống để làm mới.
+
+## Mới trong 1.63
+- Kéo xuống để làm mới ở mọi tab. Tab Mail kéo xuống là kiểm tra hộp thư ngay và báo lỗi nếu có; các tab khác đối chiếu lại với thanh thông báo thật, vẽ lại danh sách và kiểm tra thư ngầm.
+- Hộp thư: thêm cài đặt gửi thư (SMTP) cho phép trả lời thư ngay trong VietHub: máy chủ, cổng, SSL/TLS hoặc STARTTLS, dùng chung hoặc riêng tên đăng nhập và mật khẩu, địa chỉ người gửi, có nút “Thử gửi thư”. Thư đã nhận từ bản 1.62 chưa có địa chỉ người gửi để trả lời; chỉ thư tải về từ bản này trở đi mới trả lời được.
+- Push mail: dịch vụ nền hỏi máy chủ mỗi 1, 2 hoặc 5 phút và báo ngay khi có thư mới (có thể tắt phần báo). POP3 không có cơ chế máy chủ tự đẩy thư nên đây là cách gần nhất; tốn pin hơn chế độ thường.
+- Tải toàn bộ thư: chạm vào thư (hoặc “Mở thư đầy đủ”) để tải bản đầy đủ về máy và xem dạng HTML, ảnh nhúng hiện sẵn, ảnh từ web chỉ tải khi bạn bấm nút (chống theo dõi), tệp đính kèm có nút Mở và Lưu. Thư đã tải xem lại được khi không có mạng. Thư lớn hơn 25 MB không tải được.
 
 ## Mới trong 1.62
-- Ô tìm emoji có dấu nháy nhấp nháy (màu xanh) ở vị trí sẽ gõ chữ, kể cả khi ô còn trống.
-- Biểu tượng nút emoji đổi sang mặt cười tươi kiểu iOS 😀: mặt vàng, mắt nâu có điểm sáng, miệng há có hàm răng và lưỡi (Icons3D.kt).
-- Thêm tab "Thường dùng" (biểu tượng 🕒) ở đầu hàng nhóm của bảng emoji: tự đếm số lần bạn gửi mỗi emoji (kể cả chọn từ ô tìm emoji), nhiều nhất lên trước, bằng nhau thì dùng gần nhất lên trước, giữ tối đa 40 emoji và nhớ lại khi tắt mở máy. Mở bảng emoji sẽ vào thẳng tab này khi đã có emoji; chưa có thì hiện dòng hướng dẫn.
+- Hộp thư POP3 tích hợp (thay tab Ghim bằng tab Mail): nhập máy chủ, cổng, bảo mật, email, mật khẩu ở Cài đặt > Tin nhắn > Hộp thư (POP3), có nút “Thử kết nối”. VietHub tự tải thư mới (mỗi 15 / 30 / 60 phút hoặc khi mở app) và đưa vào tab Mail: mỗi người gửi một cuộc, avatar chữ cái đầu, chạm để đọc cả thư, nút tải về tên tệp đính kèm hiện ở cuối thư.
+- Chỉ đọc: không bao giờ xoá thư trên máy chủ. Lần đầu chỉ lấy 15 thư mới nhất và để ở trạng thái đã đọc. Mật khẩu mã hoá bằng Android Keystore, kết nối bắt buộc TLS và kiểm tra tên máy chủ. Chưa có trả lời và chưa mở tệp đính kèm (cần SMTP, làm ở bản sau).
+- Tab Ghim đã bỏ: mục và ứng dụng đã ghim vẫn nằm trên cùng trong “Tất cả”, giữ lâu để ghim / bỏ ghim như cũ.
 
 ## Mới trong 1.61
-- Sửa lỗi chụp màn hình lúc bàn phím đang ẩn thì khi bàn phím hiện lại không thấy ảnh trên thanh công cụ: mỗi lần bàn phím hiện lại, nó dò bù ảnh chụp trong 30 phút gần đây (hệ thống có thể không báo cho bàn phím khi nó đang ẩn), đưa vào bảng ghi tạm và hiện nút dán nhanh. Mốc ảnh đã lưu được ghi nhớ nên không bị lưu trùng, kể cả khi bàn phím bị hệ thống tắt rồi mở lại.
-- Ảnh chụp màn hình lên thanh công cụ nhanh hơn: nút "Dán ảnh" hiện ngay khi bàn phím thấy ảnh chụp mới (hình thu nhỏ thay vào sau khi đọc xong; chạm trong lúc chờ không làm mất nút); dò ảnh dày hơn (0,05 giây một lần trong 2 giây đầu, rồi 0,15 giây đến khoảng 11 giây) và luồng dò chạy mức ưu tiên cao.
+- Mỗi ứng dụng hiện sẵn ít hay nhiều cuộc trò chuyện tuỳ tin mới: có nhiều hơn 3 cuộc có tin mới thì hiện toàn bộ các cuộc có tin mới và ẩn cuộc cũ; có từ 3 cuộc mới trở xuống thì hiện tối đa 3 cuộc (ưu tiên cuộc có tin mới, bù bằng cuộc gần nhất); không có tin mới thì chỉ hiện 3 cuộc gần nhất. Phần ẩn nằm sau “Xem thêm N mục”.
+- Bài nhật ký Zalo có ảnh: thông báo của Zalo không kèm ảnh nên trong cuộc hội thoại hiện thẻ “🖼 5 ảnh · mở Zalo để xem” (đọc số ảnh từ câu thông báo), chạm để mở bài. Cuộc “Tên - Đã đăng nhật ký” có thêm nút “Mở bài” mở đúng bài mới nhất qua liên kết gốc của thông báo. Liên kết mất khi khởi động lại máy hoặc Zalo huỷ thông báo gốc, lúc đó chỉ mở được Zalo.
 
 ## Mới trong 1.60
-- Gợi ý từ không còn tự học từ sai chính tả / gõ lỗi: tiếng Việt chỉ học âm tiết hợp lệ, tiếng Anh bỏ các lỗi hay gặp (teh, recieve...), từ lặp chữ từ 3 lần ("quáaaa", "hellooo") hoặc không có nguyên âm. Từ lạ (tên riêng, thương hiệu) phải gõ đủ 3 lần mới được học. Từ lỗi đứng trước cũng không còn kéo theo từ sau vào bộ nhớ. Dữ liệu đã học ở bản cũ được dọn sạch khi mở bàn phím.
-- Chữ gợi ý vuốt lên trên phím có nền xanh nhạt nhẹ (tự đổi sang xanh dịu khi để nền tối).
-- Màn hình QR: nút bo tròn đồng bộ (nút chính xanh, nút phụ xanh nhạt, nút phụ trong suốt), thanh nút máy ảnh dạng viên thuốc đều nhau, thẻ kết quả trắng bo góc.
-- Logo ngân hàng: ngân hàng nhận tiền trong QR và app ngân hàng đang chọn đều có logo cùng khung vuông bo góc, cùng kích thước (BankLogo.kt). Danh sách chọn app có logo mỗi dòng, app đang chọn tô xanh và có dấu tích. Muốn dùng logo thật: chép PNG vào res/drawable với tên bank_<mã>.png (ví dụ bank_vcb.png), ảnh tự vừa khít vào khung.
+- Sửa dòng “Tên - Đã đăng nhật ký” của Zalo hiện logo Zalo thay cho avatar: thông báo nhật ký chỉ kèm biểu tượng Zalo chứ không kèm avatar người đăng. Nay dòng này mượn avatar của cuộc chat cùng tên (nếu đã có), không thì hiện hình người chung.
 
 ## Mới trong 1.59
-- Bảng ghi tạm: bỏ dòng tiêu đề "BẢNG GHI TẠM · GIỮ ĐỂ GHIM" đang đè lên các biểu tượng thanh công cụ.
-- Hàng đầu danh sách giờ có gợi ý "Giữ lâu một mục để ghim" ở bên trái và nút "Xoá hết" ở bên phải (chạm 2 lần để xác nhận, giữ mục đã ghim). Nút này không còn ở cuối danh sách.
+- Avatar cho mọi ứng dụng, tất cả cùng một ô tròn 40dp. Có avatar thật trong thông báo thì hiện avatar; không có thì ứng dụng nhắn tin (Zalo, Facebook / Messenger, Telegram, WhatsApp, Viber, SMS) hiện hình người chung, ứng dụng khác hiện biểu tượng ứng dụng trong vòng tròn.
+- Sửa avatar Zalo bị nhỏ và vuông: Zalo gửi avatar kèm viền trong suốt / trắng rất rộng nên khi bo tròn trông như ảnh vuông nhỏ lọt thỏm giữa vòng tròn. VietHub nay cắt bỏ viền đó rồi mới cắt vuông và bo tròn. Avatar lưu từ bản trước được bỏ để tải lại cho đúng, nên avatar hiện lại sau khi có thông báo mới của từng cuộc trò chuyện.
 
 ## Mới trong 1.58
-- Link mở app ngân hàng tạo đúng thứ tự tham số và cách mã hoá như ví dụ chính thức của VietQR cho BIDV SmartBanking (app, ba, am, tn, bn, url; dấu cách là %20).
+- Avatar: cuộc trò chuyện Zalo, Messenger, Facebook mà thông báo không kèm avatar nay hiện hình người chung (nền tròn xám nhạt, bóng người trắng; chế độ tối đổi sang xám đậm) thay vì để trống. Mọi avatar, thật hay chung, cùng một ô tròn 40dp nên các dòng thẳng hàng với nhau và với chữ.
 
 ## Mới trong 1.57
-- Sửa lỗi app ngân hàng (thử với BIDV SmartBanking) mở lên nhưng không tự điền ngân hàng và số tài khoản: theo tài liệu VietQR, link tự điền cần đủ các tham số số tiền (am), nội dung (tn) và đường dẫn quay lại (url); trước đây QR không có số tiền thì các tham số này bị bỏ nên app không điền.
-- QR có đủ thông tin: tự điền đủ ngân hàng, số tài khoản, tên, số tiền, nội dung, không hỏi gì thêm.
-- QR không có số tiền: hiện hộp nhập nhanh số tiền và nội dung rồi mở app. Bỏ trống số tiền thì điền tạm 2.000đ, nội dung mặc định "Chuyen khoan"; cả hai sửa được trong app.
-- Khi mở app ngân hàng, số tài khoản được sao chép sẵn vào bộ nhớ tạm để dán nếu app không tự điền.
+- Ảnh đại diện (avatar) cho Zalo, Messenger và Facebook: VietHub lấy avatar người gửi / nhóm từ chính thông báo gốc (biểu tượng lớn hoặc ảnh người gửi) và hiện hình tròn ở đầu mỗi cuộc trò chuyện. Ở dạng danh sách riêng từng ứng dụng, avatar thay cho biểu tượng ứng dụng; cuộc nào thông báo không kèm avatar thì giữ như cũ. Không hiện avatar cho các nhóm gộp nhiều người của nhật ký Zalo (“Zalo - Bày tỏ cảm xúc”, “Bình Luận bài viết”, “Nhắc đến/Gắn thẻ”). Avatar chỉ xuất hiện sau khi có thông báo mới của cuộc trò chuyện đó. Tắt / bật ở Cài đặt > Hiển thị > “Hiện ảnh đại diện”.
 
 ## Mới trong 1.56
-- Quét QR chuyển khoản: đọc "mềm" hơn nên QR tĩnh (không có số tiền) vẫn tự lấy được ngân hàng, số tài khoản, tên người nhận. Trước đây chỉ cần độ dài một trường lệch (hay gặp khi tên/nội dung có dấu tiếng Việt) là cả mã bị bỏ qua; nay đọc được cả hai cách tính độ dài và vẫn giữ các thông tin đã đọc được nếu phần đuôi lỗi.
-- QR có đủ thông tin (số tiền, nội dung) vẫn tự điền đủ khi mở app ngân hàng; thiếu trường nào thì chỉ bỏ trường đó.
-- Mở rộng danh sách ngân hàng tự điền: thêm nhiều ngân hàng/ví; ngân hàng chưa có trong bảng sẽ tự tra danh sách của VietQR (cần mạng lần đầu, sau đó lưu lại).
-- Quét bằng camera: thử thêm kiểu xử lý ảnh thứ hai để đọc được QR in nhỏ, tương phản kém.
+- Zalo: bài đăng nhật ký mới nay hiện tên cuộc trò chuyện là “Tên - Đã đăng nhật ký” (thay cho “Tên · Nhật ký”). Các cuộc trò chuyện cũ được đổi sang tên mới khi có thông báo mới hoặc khi chạy “Tách nhật ký Zalo cũ theo tên”.
 
 ## Mới trong 1.55
-- Cài đặt: thêm công tắc "Tự động xoá bảng ghi tạm sau 24 giờ (giữ mục đã ghim)". Mục nào được thêm quá 24 giờ và không ghim sẽ tự xoá khi bàn phím hiện hoặc khi mở bảng ghi tạm.
-- Cài đặt: bỏ dòng "Xoá bảng ghi tạm".
-- Nút "Xoá hết" không còn nằm trên thanh công cụ: chuyển xuống cuối danh sách trong bảng ghi tạm (chạm 2 lần để xác nhận, giữ mục đã ghim).
+- Zalo: thông báo nhật ký chia làm 4 nhóm. “Zalo - Bày tỏ cảm xúc” (thích, thả tim, bày tỏ cảm xúc, gộp chung), “Zalo - Bình Luận bài viết” (bình luận và trả lời bình luận, gộp chung), “Zalo - Nhắc đến/Gắn thẻ” (nhắc đến, gắn thẻ, nhóm riêng), và “Tên - Đã đăng nhật ký” (bài đăng mới, mỗi người một cuộc trò chuyện “Tên - Đã đăng nhật ký”). Mẫu câu lạ, hoặc câu nhiều người (“A và 3 người khác...”) mà không phân loại được vẫn nằm ở nhóm “Zalo” như cũ.
+- Bấm từng thông báo lẻ trong nhóm (Bình Luận và các nhóm khác) sẽ mở đúng bài qua liên kết gốc của Zalo. Mỗi thông báo có chỗ nhớ liên kết riêng nên bình luận không bị lượt thả tim đẩy mất. Liên kết mất khi khởi động lại máy hoặc Zalo huỷ thông báo gốc, lúc đó chỉ mở được Zalo; việc có vào đúng bài hay không còn tuỳ Zalo.
+- “Tách nhật ký Zalo cũ theo tên” (Cài đặt > Dữ liệu) nay chia lại tin cũ theo 4 nhóm mới, tự sao lưu items.json.bak trước và giữ trạng thái đã đọc. Ghim của các cuộc “Tên - Đã đăng nhật ký” cũ có thể mất ở phần tin chuyển sang nhóm chung.
 
 ## Mới trong 1.54
-- Ảnh chụp màn hình hiện nút "Dán ảnh" nhanh nhất có thể: kiểm tra ngay khi hệ thống báo có ảnh (bỏ độ trễ chờ 150 ms), dò lại mỗi 0,1 giây thay vì 0,3 giây, chạy trên luồng riêng nên không bị nghẽn.
-- Lưu ảnh nhanh hơn: đọc ảnh 1 lần vào bộ nhớ, tạo thumbnail trực tiếp từ bộ nhớ (không đọc/giải mã lại file), nút dán nhanh hiện ngay khi thumbnail xong, việc ghi danh mục làm sau.
-- Sửa lỗi dừng dò sớm khi vừa chụp 2 ảnh liên tiếp trong 30 giây; ảnh ghi dở không còn bị lưu hỏng.
+- Zalo: thông báo nhật ký (ai đó đăng bài, bình luận, thích...) trước đây gom hết vào một cuộc trò chuyện tên “Zalo”. Nay tách theo tên người, mỗi người một cuộc trò chuyện tên “Tên - Đã đăng nhật ký” (không lẫn với chat thường của người đó). Câu có nhiều người (“A và 3 người khác...”) hoặc mẫu lạ vẫn nằm ở “Zalo”.
+- Thêm Cài đặt > Dữ liệu > “Tách nhật ký Zalo cũ theo tên”: chạy một lần để tách các thông báo nhật ký đã lưu; tự sao lưu items.json.bak trước, ghim và đã đọc giữ nguyên.
 
 ## Mới trong 1.53
-- Ảnh chụp màn hình hiện nút "Dán ảnh" trên thanh công cụ gần như ngay lập tức, như khi sao chép văn bản: rút ngắn thời gian chờ phát hiện ảnh, tự thử lại nhanh nếu hệ thống còn đang ghi ảnh.
-- Cùng một ảnh vừa được lưu rồi hệ thống báo sao chép tiếp: giữ nguyên một mục, nút dán nhanh không chớp tắt.
-- Lưu ý: tính năng tự lưu ảnh chụp cần bật "Tự lưu ảnh chụp màn hình vào bảng ghi tạm" và cấp quyền ảnh (Android 14 trở lên: chọn "Cho phép tất cả ảnh", không chọn "Chỉ ảnh đã chọn").
+- Giao diện tối: thanh tab (màn chính và Cài đặt) có thêm viền trắng nhẹ để dễ nhìn hơn.
 
 ## Mới trong 1.52
-- Lịch sử máy tính: mỗi dòng ghi cả dãy phép tính từ đầu đến khi bấm "=", ví dụ "1.000.000 + 350.000 − 10% =" kèm kết quả; dãy dài tự xuống dòng để xem trọn. Phím % hiện đúng là "10%".
-- Dòng phép tính đang làm trên màn hình cũng hiện cả dãy (dãy quá dài thì giữ phần mới nhất).
-- Quét QR: thêm nút "Chọn ảnh" để đọc mã QR từ ảnh trong máy (ảnh chụp màn hình, ảnh được gửi tới). Không cần quyền truy cập ảnh, đọc ngay trên máy; QR chuyển khoản cũng nhận diện như khi quét bằng camera.
+- Bỏ hoàn toàn Liquid Glass: thanh tab (màn chính và Cài đặt) dùng lại nền thẻ nổi bo tròn thông thường, ô đang chọn là nền xanh nhạt; xoá toàn bộ tuỳ chỉnh Liquid Glass trong Cài đặt > Giao diện. Giữ biểu tượng viền mảnh, thanh tab Cài đặt ở đáy, và hiệu ứng ô xanh trượt nảy.
 
 ## Mới trong 1.51
-- Máy tính trong bảng trả góp có nút "Lịch sử": liệt kê các phép tính đã làm (phép tính và kết quả, mới nhất ở trên) để đối soát cho khớp. Mỗi bước khi tính nối tiếp cũng được ghi.
-- Kéo để cuộn, chạm một dòng để dùng lại kết quả, "Xoá lịch sử" để xoá. Tối đa 100 dòng, chỉ lưu tạm trong bộ nhớ.
+- Thanh “Đọc hết / Xoá tất cả” trở về giao diện cũ (thẻ nổi bo tròn, mỗi nút nền màu nhạt, Xoá tất cả đỏ đặc khi chờ xác nhận), không dùng Liquid Glass; vẫn cao bằng ô tìm kiếm. Các thanh trượt kính lỏng trong Cài đặt chỉ còn áp dụng cho thanh tab.
 
 ## Mới trong 1.50
-- QR chuyển khoản: thêm nút "Mở app ngân hàng để chuyển khoản". Chọn app ngân hàng của bạn một lần (có nút đổi), bàn phím mở app và điền sẵn tài khoản nhận, số tiền, nội dung nếu app hỗ trợ tự điền.
-- Dùng dịch vụ deeplink công khai dl.vietqr.io và cần mạng khi bấm; thông tin chuyển khoản đi qua dịch vụ này. Tắt tại Cài đặt > Tiện ích bổ sung.
-- Ngân hàng nhận chưa có mã trong bảng, QR thẻ hoặc không tải được danh sách app: dùng nút sao chép số tài khoản như cũ.
+- Giao diện tối: thanh tab và thanh “Đọc hết / Xoá tất cả” dùng nền kính sáng hơn nền app, viền sáng rõ hơn, chữ và biểu tượng sáng hơn (xanh nhạt, đỏ nhạt) nên dễ nhìn.
+- Cài đặt > Giao diện > “Kính lỏng”: thêm 6 thanh trượt chỉnh tay (độ đặc, độ bóng, viền sáng, bóng đổ, độ đậm và độ nảy của giọt kính xanh) và nút “Đặt lại”; thanh tab ở đáy đổi theo ngay khi kéo, màn chính áp dụng khi quay lại.
 
 ## Mới trong 1.49
-- Quét QR nhận ra mã QR chuyển khoản VietQR: hiện ngân hàng (tra theo mã BIN), số tài khoản hoặc số thẻ, tên người nhận, số tiền, nội dung.
-- Nút "Chèn thông tin chuyển khoản" (nhiều dòng), "Chèn gọn: ngân hàng - số TK - tên" và "Sao chép số tài khoản".
-- Kiểm tra mã CRC của QR, sai thì cảnh báo đỏ (QR có thể bị sửa hoặc in lỗi). Xử lý hoàn toàn trên máy.
-- BIN chưa có trong bảng vẫn đọc được, hiện "Ngân hàng (BIN xxxxxx)". QR ví điện tử và QR thường giữ nguyên cách xử lý cũ.
+- Cài đặt: thanh tab (Quyền / Giao diện / Tin nhắn / Hệ thống) chuyển xuống đáy màn hình, kiểu kính lỏng nổi giống màn chính: biểu tượng viền + chữ, giọt kính xanh trượt nảy theo trang, nội dung cuộn được dưới thanh kính.
 
 ## Mới trong 1.48
-- Bảng trả góp có nút "Máy tính ⇄" ở thanh tiêu đề: chuyển sang máy tính cơ bản (+ − × ÷ %) để tính tiền nhanh; bấm "Trả góp ⇄" để quay lại.
-- Số hiển thị theo kiểu Việt (chấm ngăn nghìn, phẩy thập phân), có phím 000. Nút "Chèn" đưa kết quả vào ô đang gõ.
-- Bảng nhớ chế độ đang dùng lần trước.
+- Giọt kính xanh trên thanh tab di chuyển kiểu lò xo: vọt quá ô đích một chút rồi nảy về, giữa đường giãn dài ra như giọt nước, giống thanh tab trong video.
 
 ## Mới trong 1.47
-- Thêm nút quét mã QR trên thanh công cụ: chèn nội dung vào ô đang gõ, sao chép hoặc mở liên kết. Lần đầu cần cấp quyền máy ảnh.
-- Quét ngay trên máy, không lưu hay gửi ảnh. Bật/tắt tại Cài đặt > Tiện ích bổ sung.
-- Phím emoji đổi sang biểu tượng mặt cười 3D.
-- Thanh công cụ tự thu khoảng cách khi nhiều biểu tượng.
+- Thanh “Đọc hết / Xoá tất cả” có chiều cao bằng đúng ô tìm kiếm (biểu tượng và chữ nằm cùng một hàng) và thẳng lề với ô tìm kiếm.
+- Thanh tab và thanh “Đọc hết / Xoá tất cả”: nền kính đặc hơn, ít trong suốt hơn; tăng hiệu ứng kính lỏng (vệt sáng phía trên, ánh sáng viền đáy, viền sáng dày hơn); bỏ viền đen và làm bóng đổ nhẹ hơn.
 
 ## Mới trong 1.46
-- Vuốt chọn từ: tăng lên tối đa 6 từ gợi ý trên phím.
-- Đoán từ tiếp theo theo 3 từ đứng trước, nhớ cả những từ bạn hay dùng để mở đầu câu.
-- Gợi ý cụm câu hay dùng dài hơn (tối đa 4 từ trên thanh gợi ý).
-- Luôn tự học thói quen gõ, học cả câu nhập bằng giọng nói; lưu dần trong lúc dùng. Vẫn không học ở ô mật khẩu, email, địa chỉ web, tab ẩn danh.
-- Bỏ công tắc học từ và mục "Xoá từ đã học" trong cài đặt. Dữ liệu đã học trước đây được giữ nguyên.
+- Thiết kế lại thanh tab (Tất cả / Chưa đọc / Ghim / Ứng dụng) theo thanh tab của VietKey: thanh kính mờ bo tròn hết cỡ, biểu tượng dạng viền mảnh, ô đang chọn là “giọt kính” xanh mềm, rìa nhoè dần, chữ xanh đậm.
+- Thanh “Đọc hết / Xoá tất cả” cùng phong cách: thanh kính bo tròn, biểu tượng trên – chữ dưới, nút Đọc hết là giọt kính xanh, Xoá tất cả là giọt kính đỏ (đậm lên khi chờ bấm lần hai).
 
 ## Mới trong 1.45
-- Vuốt chọn từ: từ được chọn bay lên, phóng nhẹ rồi mờ dần.
-- Từ tiên đoán mới trên phím hiện rõ dần đều.
-- Nhãn từ tiên đoán đổi từ nền xanh sang nền xám nhạt theo màu bàn phím (tự đổi sáng/tối).
+- Thanh tab 4 chức năng (Tất cả / Chưa đọc / Ghim / Ứng dụng) và thanh “Đọc hết / Xoá tất cả” chuyển sang phong cách Liquid Glass: kính mờ trong, vệt phản chiếu sáng ở nửa trên, bóng nhẹ ở đáy và viền sáng chạy chéo. Ô đang chọn của thanh tab, nút Đọc hết (kính xanh) và Xoá tất cả (kính đỏ, đậm lên khi chờ xác nhận) cũng là kính màu. Có bản sáng và tối.
 
 ## Mới trong 1.44
-- Vuốt lên chọn từ kiểu BlackBerry 10: tối đa 4 từ tiên đoán hiện ngay trên các phím chữ, vuốt phím đó lên để chèn từ kèm dấu cách.
-- Đang gõ dở thì từ nằm trên phím của chữ tiếp theo; sau dấu cách thì đoán từ kế tiếp, đặt trên chữ cái đầu.
-- Bật/tắt tại Cài đặt > Gợi ý từ > "Vuốt lên phím chữ để chọn từ". Hoạt động cả khi tắt dải gợi ý.
+- Nút cập nhật ở góc phải đầu màn hình chạy đủ chu trình như VietKey: “Cập nhật · build N” → “Đang tải · N%” → “Đang cài · chờ một chút / N%” → “Phiên bản mới nhất”. Mọi trạng thái cùng một viên thuốc, bề rộng cố định nên không giật khi % đổi.
+- Khi đã là bản mới nhất, nút thành viên thuốc xám mờ có dấu ✓ và chữ “Phiên bản / mới nhất”; chạm để kiểm tra lại.
 
 ## Mới trong 1.43
-- Màn ghi âm: sóng âm và vòng sóng quanh nút micro chỉ chạy khi đang nói; im lặng hoặc tạm dừng thì đứng yên.
-- Thêm nút Sửa (màu cam) cạnh nút Xóa: dừng ghi âm, giữ nguyên chữ và về bàn phím để sửa.
-- Nút Gửi, Xóa, Sửa cùng kích thước, tự co theo bề rộng màn hình.
+- Sửa lỗi nút “Cập nhật” phình to che kín màn hình khi bắt đầu tải / cài: tiến độ giờ vẽ ngay trong nền viên thuốc nên nút luôn giữ kích thước gọn ở góc trên.
+- Khi bấm Huỷ ở hộp thoại xác nhận của Android, app báo gọn “Đã huỷ cập nhật” và trả nút về “Cập nhật” để thử lại, thay cho dòng lỗi tiếng Anh INSTALL_FAILED_ABORTED.
 
 ## Mới trong 1.42
-- Thêm phím Mic ở hàng dưới bàn phím (mặc định bật): chạm để ghi âm giọng nói, giống nút micro trên thanh công cụ.
-- Giữ phím Mic (khoảng 0,35 giây) nổi lên dấu , và nhả tay để gõ; sau đó phím trở lại Mic.
-- Bật/tắt tại Cài đặt > Nhận diện giọng nói > "Phím Mic ở bàn phím". Tắt đi thì bàn phím về như cũ. Ô email vẫn giữ phím @.
-- Khi nút Hoàn tác hiện lên, các biểu tượng bị che trên thanh công cụ tạm ẩn, hết Hoàn tác thì hiện lại.
+- Sửa lỗi biên dịch ở nút “Cập nhật” kiểu VietKey (bản 1.41 chưa build được).
 
 ## Mới trong 1.41
-- Màn ghi âm: nút Xóa (đỏ) chuyển sang bên phải nút micro, đối xứng và cùng kích thước nút Gửi.
-- Bấm Xóa chỉ xoá chữ rồi tạm dừng, không tự ghi âm lại; bấm nút micro để ghi âm tiếp.
-- Dòng chú thích "Chạm để tạm dừng / nói tiếp" chuyển lên trên nút micro; sóng âm và chữ xem trước dịch lên một chút cho khỏi đè nhau.
-- Giữ phím dấu , (khoảng 0,5 giây) để mở ghi âm giọng nói; công tắc ở Cài đặt > Nhận diện giọng nói (cần bật "Hiện dấu , và . cạnh phím cách" để thấy phím dấu ,).
+- Nút “Cập nhật” ở đầu màn hình đổi sang kiểu của VietKey: viên thuốc xanh gradient, ô tròn mờ chứa biểu tượng ↑ / ↓ / …, tiêu đề đậm và dòng phụ nhỏ (“build N”, “N%”); nhấp nhô khi có bản mới, có vệt sáng chạy theo tiến độ khi tải / cài. Khi đã là bản mới nhất vẫn chỉ hiện dòng chữ xám mờ, chạm để kiểm tra.
 
 ## Mới trong 1.40
-- Màn ghi âm: thêm nút Xóa để xoá hết chữ trong ô nhập rồi nghe lại từ đầu.
-- Gửi nhanh không còn bắt buộc bật Trợ năng thường trực (app ngân hàng không chạy khi Trợ năng đang bật). Ba cách: (1) bật "nhấn Enter để gửi" trong app chat, nút Gửi sẽ gửi phím Enter; (2) bật dịch vụ như trước; (3) cấp quyền một lần qua ADB `adb shell pm grant com.vikey.keyboard android.permission.WRITE_SECURE_SETTINGS`, khi đó VietKey chỉ bật Trợ năng đúng lúc bấm Gửi rồi tắt ngay (có công tắc trong Cài đặt > Nhận diện giọng nói; dịch vụ tự tắt sau vài giây nếu bị bỏ dở).
-- Cài đặt mới "Tự sửa lỗi gõ nhầm": công tắc tiếng Việt (trả lại chữ gốc khi gõ nhầm ra chữ không phải tiếng Việt) và công tắc English (sửa danh sách lỗi chính tả phổ biến như teh thành the, dont thành don't).
+- Thiết kế lại danh sách thông báo cho ăn khớp tổng thể: mỗi ứng dụng (Zalo, Messenger, Email...) là một thẻ nổi trắng bo 24, cùng phong cách thanh “Đọc hết / Xoá tất cả” và thanh tab; giữa các thẻ là nền xám. Tiêu đề nhóm cùng nền trắng với thẻ (bỏ nền xám và góc vuông), dòng đầu / cuối thẻ bo theo thẻ, hiệu ứng chạm nằm gọn trong góc bo. Ô tìm kiếm thành viên thuốc trắng nổi. Tab Ứng dụng cũng là một thẻ.
+- Biểu tượng “trả lời” 3D mới thay cho ký tự ↩: ô xanh bóng có viền sáng và đổ bóng, mũi tên cong trắng nổi khối, đứng trước giờ ở mỗi dòng có thể trả lời.
+- Cài đặt chia 4 tab Quyền / Giao diện / Tin nhắn / Hệ thống, nội dung trượt ngang theo ngón tay (vuốt hoặc chạm tên tab; viên xanh trượt cùng tiến độ). Thẻ logo, tên, phiên bản và tác giả thu nhỏ, cố định ở trên cùng, không thuộc tab nào và không trượt.
 
 ## Mới trong 1.39
-- Sửa lỗi build: dấu ngoặc kép chưa thoát trong phần hướng dẫn giọng nói (MainActivity.kt).
-- Sửa lỗi quên dấu / sai dấu: gõ dấu (hoặc đổi dấu) cho từ đã chốt bằng dấu cách, hoặc từ vừa xoá lùi tới, không còn phải xoá cả từ gõ lại. Ví dụ "chao" + f = "chào", "chào" + j = "chạo", "duoc" + w = "dươc".
+- Cập nhật chỉ chạy trong nút: bỏ hẳn hộp thoại tải riêng ở màn Cài đặt, và yêu cầu Android 12+ cài bản mới không hiện cửa sổ xác nhận của hệ thống khi điều kiện cho phép (VietHub đã tự cài các bản trước), nên % tải và % cài đặt chỉ chạy ngay trên nút Cập nhật.
 
 ## Mới trong 1.38
-- Giọng nói: tự thêm dấu câu theo ngữ cảnh câu nói. Dấu phẩy trước từ nối (nhưng, tuy nhiên, vì vậy...), dấu chấm hoặc chấm hỏi cuối câu, tự viết hoa sau dấu chấm. Tắt/bật được trong cài đặt.
-- Giọng nói: hiểu lệnh đọc dấu câu như "chấm", "phẩy", "chấm hỏi", "chấm than", "hai chấm", "xuống dòng", "mở/đóng ngoặc".
-- Nút Gửi trên màn ghi âm gửi được trong app chat như Zalo, Messenger: bấm thẳng nút gửi của app qua dịch vụ Trợ năng "VietKey gửi nhanh" (bật một lần trong cài đặt, chỉ tìm nút Gửi rồi bấm, không đọc nội dung màn hình). Chưa bật thì gửi phím Enter như trước.
-- Nút Gửi giữ lại chữ đang nhận dở khi dịch vụ giọng nói chậm trả kết quả.
+- Hai nút “Đọc hết” và “Xoá tất cả” thiết kế lại cùng phong cách thanh tab: thẻ nổi bo tròn, mỗi ô có biểu tượng + chữ trên nền màu nhạt, chạm có hiệu ứng nảy. Xoá tất cả vẫn bấm 2 lần: lần đầu ô chuyển đỏ “Xoá N tin?”.
+- Sửa tab Ghim trống dù đã ghim ứng dụng (như Zalo): tab Ghim giờ hiện cả thông báo đã ghim lẫn mọi thông báo của ứng dụng đã ghim.
 
 ## Mới trong 1.37
-- Vuốt trái từ bất kỳ đâu trên phím (phím chữ, dấu cách, shift...) để xoá chữ: mỗi đoạn vuốt xoá thêm một từ.
-- Vuốt xuống từ bất kỳ đâu trên phím để hạ bàn phím. Bật/tắt riêng trong Cài đặt > Giao diện bàn phím.
-- Ghi âm giọng nói: thêm nút Gửi nhanh, chèn chữ vừa nói rồi gửi luôn.
-- Tìm kiếm Google trên bàn phím chuyển vào mục Tiện ích bổ sung trong cài đặt.
-- Tự động đưa ghi chú thay đổi vào bản phát hành trên GitHub mỗi lần build APK.
+- Nút cập nhật nhỏ gọn hơn và bỏ số phiên bản (chỉ còn “⬆ Cập nhật”). Chạm là tải ngay, không hiện hộp thoại: tiến trình “Đang tải N%” rồi “Đang cài N%” chạy gọn trong khuôn nút, không bung ra cửa sổ riêng. Cài đặt > “Kiểm tra cập nhật” giờ đưa về màn hình chính và chạy ngay trên nút này.
 
 ## Mới trong 1.36
-- Ghi âm giọng nói: thêm nút tạm dừng (giữa màn hình) để dừng theo ý mình, chữ đã nhận vẫn giữ nguyên trong ô nhập. Chạm nút lần nữa (hoặc biểu tượng micro trên thanh công cụ) để nói tiếp.
-- Thêm dấu X góc phải màn ghi âm để tắt hẳn khi không nói tiếp nữa.
-- Hết một lượt nói hoặc im lặng không còn tự thoát: màn ghi âm chuyển sang tạm dừng, chờ bạn nói tiếp hoặc bấm X.
+- Thanh tab 4 nút và nội dung trượt ngang đồng bộ kiểu ViewPager: khi vuốt hoặc chạm đổi tab, trang hiện tại và trang kế nằm cạnh nhau, cùng trượt theo ngón tay (có khe giữa hai trang); nền xanh, màu và độ phóng biểu tượng của thanh tab chạy cùng tiến độ với nội dung. Thả tay đủ đà thì trượt hết sang trang kế, chưa đủ thì cả hai bật về chỗ cũ (giữ nguyên vị trí cuộn).
 
 ## Mới trong 1.35
-- Sửa lỗi build: khôi phục KeyboardView.kt bị cắt mất ở bản 1.34 (giữ nguyên các thay đổi của 1.34).
+- Hiệu ứng trượt ngang mượt: vuốt trong danh sách thì nội dung đi theo ngón tay, thả ra trượt sang tab kế (hoặc bật về nếu chưa đủ đà); chạm tab hoặc chạm một ứng dụng cũng trượt vào / ra. Nền xanh của thanh tab trượt theo tab đang chọn, biểu tượng đổi màu và phóng nhẹ.
+- Nút cập nhật mới ở đầu màn hình: đang dùng bản mới nhất thì hiện chữ mờ “Phiên bản mới nhất”, chạm để kiểm tra (chữ nhấp nháy khi đang kiểm tra). Có bản mới thì chuyển thành nút xanh “⬆ Cập nhật” bật ra và nhịp nhẹ; chạm để xem ghi chú rồi cập nhật ngay trên nút: thanh xanh chạy theo “Đang tải N%”, sau đó thanh xanh dương “Đang cài đặt N%” (số % do hệ thống báo).
+- Đổi biểu tượng bánh răng sang kiểu 3D kim loại có đổ bóng; chạm vào thì bánh răng xoay rồi mở Cài đặt.
 
 ## Mới trong 1.34
-- Ô tìm kiếm có dấu nháy nhấp nháy, cho biết vị trí sẽ nhập tiếp (kể cả khi ô còn trống).
-- Sửa lỗi chọn "Google" vẫn mở Chrome: nay tìm thẳng bằng app Google, không có app mới chuyển sang trình duyệt.
+- Giao diện mới: thay hàng chip lọc bằng thanh tab nổi ở đáy màn hình (Tất cả, Chưa đọc, Ghim, Ứng dụng), mỗi tab có biểu tượng và chữ, tab đang chọn nền xanh nhạt; tab Chưa đọc có huy hiệu số tin chưa đọc.
+- Vuốt trái / phải trong danh sách để đổi tab. Đang xem một ứng dụng thì vuốt phải để quay về danh sách ứng dụng.
+- Tab Ứng dụng: liệt kê mọi ứng dụng kèm logo và huy hiệu số tin chưa đọc; chạm một ứng dụng để xem thông báo của ứng dụng đó, giữ lâu để ghim / đọc hết / xoá / loại trừ. Tab Ghim luôn hiện (trống thì báo chưa có tin ghim).
 
 ## Mới trong 1.33
-- Nút Google: hàng gợi ý tìm kiếm của Google hiện ngay dưới ô nhập, gõ đến đâu gợi ý đến đó, chạm gợi ý là tìm luôn.
-- Chọn công cụ tìm: chạm chip bên trái ô nhập để đổi giữa app Google, Chrome, YouTube, Google Maps (lưu lại lựa chọn). Máy chưa cài app thì mở bằng trình duyệt.
+- Gom thông báo của VietHub trên thanh thông báo Android thành một cụm “VietHub · N tin chưa đọc” ở mức thấp nhất: không biểu tượng trên thanh trạng thái, không kêu, chỉ nằm gọn ở cuối khung thông báo; mỗi dòng con chỉ ghi tên ứng dụng và người gửi nên không lặp với thông báo gốc. Thông báo của các ứng dụng khác không bị đụng tới. Số trên biểu tượng vẫn đếm theo số tin chưa đọc.
 
 ## Mới trong 1.32
-- Nút Google: có ô nhập từ khoá ngay trên dải phía trên bàn phím, bên cạnh nút Tìm (gõ tiếng Việt có dấu như bình thường, Enter cũng tìm). Ô trống thì dùng phần bôi đen hoặc văn bản trong ô nhập như trước.
-- Icon Google to bằng các icon khác.
-- Cập nhật: bỏ hộp thoại xác nhận; bấm Kiểm tra cập nhật khi có bản mới sẽ tải ngay, phần ghi chú thay đổi hiện ngay dưới nút cập nhật.
+- Loại trừ ứng dụng: giữ lâu tên ứng dụng (hoặc một cuộc trò chuyện) > “Loại trừ ứng dụng” để ngừng nhận thông báo của ứng dụng đó, giống tuỳ chọn Ghim. Thông báo đã gom được ẩn (không xoá) và không tính vào số chưa đọc. Nhận lại ở Cài đặt > “Ứng dụng đã loại trừ”.
 
 ## Mới trong 1.31
-- Bỏ Gemini API (không dùng được). Nút trên thanh công cụ nay là Google (chữ G): gõ từ khoá hoặc bôi đen, bấm Tìm Google để mở kết quả Google Search, không cần khoá API.
-- Khi có nội dung dán nhanh, các icon trên thanh công cụ tạm ẩn để nhường chỗ cho chip dán nhanh.
+- Nút “⬆ Cập nhật” màu xanh lá nổi bật cạnh bánh răng ở màn hình chính, chỉ hiện khi phát hiện có bản mới (kèm số phiên bản). Chạm vào là hiện ghi chú và cài ngay, không cần vào Cài đặt; cài xong nút tự ẩn.
 
 ## Mới trong 1.30
-- Gemini: báo rõ lý do khi hết hạn mức (429) kèm tên model; nếu đang bật Google Search thì tự thử lại không dùng Search.
-- Build mặc định verCode = 30.
+- Sửa số tin chưa đọc trên biểu tượng ngoài màn hình hiện thiếu (chỉ hiện 1 dù có nhiều tin): nhiều launcher bỏ qua “số” mà chỉ đếm số thông báo của ứng dụng, nên VietHub giờ đăng một thông báo yên lặng cho mỗi tin chưa đọc (tối đa 30). Số này luôn khớp với số “chưa đọc” trong app và về 0 khi đọc hết. Tắt được ở Cài đặt > “Hiện số chưa đọc trên biểu tượng”.
 
 ## Mới trong 1.29
-- Bấm "Kiểm tra cập nhật" khi có bản mới sẽ hiện hộp thoại tóm tắt thay đổi (lấy từ phần mô tả / Release notes của bản phát hành trên GitHub; nếu có nhiều bản mới hơn thì gộp tối đa 5 bản), bấm Cập nhật để tải và cài.
-- Khi phát hành trên GitHub Releases, hãy ghi tóm tắt thay đổi vào ô mô tả của release (mỗi dòng một ý, bắt đầu bằng "- ").
-- Build mặc định verCode = 29.
+- Samsung: cuộc gọi nhỡ chỉ hiện một dòng “nhỡ”. Khi có cuộc gọi nhỡ của một người, VietHub tự xoá thông báo “cuộc gọi đến / đang đổ chuông” trước đó của cùng người (so theo số hoặc tên, trong 10 phút), không báo trùng nữa.
+- Honor: nhận diện cuộc gọi nhỡ rộng hơn (“1 cuộc gọi nhỡ”, “Nhỡ cuộc gọi”, “Missed call”...) nên nút “📞 Gọi lại” hiện đúng; tin của ứng dụng gọi điện có số điện thoại cũng có nút gọi lại (quay số bằng số trong thông báo).
 
 ## Mới trong 1.28
-- Nút Gemini (ngôi sao 3D) trên thanh công cụ: gõ câu hỏi hoặc bôi đen văn bản, bấm Hỏi, Gemini trả lời ngay trên dải phía trên bàn phím (có thể bật Google Search để có thông tin mới). Chạm kết quả để thay câu hỏi bằng câu trả lời, giữ để chèn thêm.
-- Cần khoá API Gemini miễn phí (aistudio.google.com/apikey), nhập ở Cài đặt > Gemini cùng tên model. Khoá không nằm trong file sao lưu.
-- Build mặc định verCode = 28.
+- Giữ lại tin bị thu hồi: khi người gửi thu hồi một tin (Zalo, Messenger...), VietHub vẫn giữ nội dung đã nhận và ghi chú “🚫 Người gửi đã thu hồi tin này” dưới tin đó, thay vì để thông báo “đã thu hồi” thay chỗ. Tắt được ở Cài đặt > Tuỳ chọn > “Giữ tin bị thu hồi”.
 
 ## Mới trong 1.27
-- Cài đặt > "Kiểu giao diện phím" chỉ còn: Cổ điển / iOS 28, Độ trong suốt nền phím, Độ bo góc, Viền bóng. Đã bỏ toàn bộ chỉnh màu phím, màu chức năng, màu chữ, màu nền (màu cũ đã lưu không còn tác dụng).
-- Bảng emoji đầy đủ ~1.900 emoji, thêm nhóm thứ 8 "CỜ" với cờ tất cả quốc gia và vùng lãnh thổ, cờ Anh / Scotland / Wales, cờ cầu vồng... Dữ liệu ở assets/dict/emoji_all.txt (mỗi dòng một nhóm).
-- Bỏ toàn bộ gói emoji (Blobmoji, OpenMoji, Noto) và tuỳ chọn chọn gói; chỉ dùng emoji của máy nên app nhẹ hơn nhiều. Emoji máy không vẽ được sẽ tự ẩn.
-- Tìm emoji bằng tiếng Việt hỗ trợ cờ: gõ "việt nam", "nhật bản", "vn"...
-- Build mặc định verCode = 27.
+- Nút nhanh dưới tin nhắn: VietHub tự nhận số điện thoại, đường link, email, mã OTP và địa chỉ trong tin đến. Chạm để gọi / mở link / soạn email / chép mã / mở bản đồ; giữ lâu để chép. Tắt được ở Cài đặt > Tuỳ chọn > “Nút nhanh dưới tin nhắn”.
 
-## Mới trong 1.26 (gồm 1.25)
-- Cài đặt > "Kiểu giao diện phím": chọn Cổ điển / iOS 28 (nền xám nhạt, mọi phím trắng, bo góc lớn, ít bóng như hình mẫu).
-- Tuỳ chỉnh thêm: màu phím chữ cái, màu phím chức năng, màu chữ (ô màu hoặc mã #RRGGBB), độ bo góc phím 0–20 dp, bật/tắt viền bóng phím. Màu nền vẫn chỉnh ở mục "Màu nền bàn phím".
-- Build mặc định verCode = 26.
+## Mới trong 1.26
+- Thông báo đã đọc ở ứng dụng chính mà VietHub không còn liên kết để mở/trả lời trực tiếp: nút “Mở ứng dụng” (và “Chép & mở”) giờ mở lại đúng ứng dụng đó rồi tự bấm vào đúng cuộc trò chuyện theo tên (cần bật Trợ năng của VietHub; không bật thì chỉ mở ứng dụng như trước).
+
+## Mới trong 1.25
+- Ứng dụng email (Gmail, Outlook, Edison Mail...) chỉ báo thư mới: bỏ các thông báo “Đã gửi”, “Đã gửi thành công”, “Đang gửi”, gửi lỗi và thông báo trạng thái. Chỉ loại khi cả câu trùng nên thư thật có tiêu đề tương tự vẫn được giữ.
 
 ## Mới trong 1.24
-- Hiệu ứng phóng to / thu lại cho phím nổi, chỉnh tốc độ trong Cài đặt > Giao diện.
-- Build mặc định verCode = 24.
+- Thêm ứng dụng email Edison Mail (com.easilydo.mail) vào danh sách ứng dụng được gom.
+- Nút “Xoá tất cả” có rung phản hồi: rung nhẹ khi bấm lần 1 (chờ xác nhận), rung đôi khi xoá thật.
 
 ## Mới trong 1.23
-- Font Inter, sửa lỗi gõ trên trình duyệt và tự trả lại từ tiếng Anh luôn bật, bỏ công tắc trong Cài đặt.
-- Build mặc định verCode = 23.
+- Nút “Đọc hết” được làm lại: chỉ đánh dấu đúng các tin đang hiện (theo ứng dụng / bộ lọc / tìm kiếm), báo số tin đã đọc, mờ đi khi không còn tin chưa đọc.
+- Thêm nút “Xoá tất cả” (bấm 2 lần để xác nhận: lần đầu nút đổi sang đỏ “Bấm lại để xoá N tin”, tự huỷ sau 3 giây). Giữ lại các mục đã ghim.
+- Hai nút nằm thành một hàng bo tròn ngay dưới tiêu đề, đồng bộ màu với giao diện sáng / tối.
 
 ## Mới trong 1.22
-- Telex tự trả lại từ tiếng Anh khi bấm dấu cách / dấu câu / enter (từ không phải âm tiết tiếng Việt).
-- Build mặc định verCode = 22.
+- Honor / Huawei (MagicOS): nhận thêm ứng dụng gọi điện và tin nhắn có tên gói com.hihonor.* hoặc *.contacts.
 
 ## Mới trong 1.21
-- Cài đặt có mục riêng "Tiện ích bổ sung" cho tính trả góp.
-- Biểu tượng trả góp 3D đồng bộ kích thước với các biểu tượng khác.
-- Build mặc định verCode = 21.
+- Cuộc gọi: nhận thông báo cuộc gọi / cuộc gọi nhỡ của mọi hãng máy (theo loại thông báo call / missed_call và từ khoá dialer, incallui, telecom... trong tên gói), tự nhớ ứng dụng gọi điện của máy bạn. Chẩn đoán cũng ghi thông báo của ứng dụng gọi điện.
 
 ## Mới trong 1.20
-- Tính trả góp nhanh (nút % trên thanh công cụ): dư nợ giảm dần hoặc trả đều, chèn kết quả vào tin nhắn.
-- Sao lưu / khôi phục dữ liệu bàn phím ra file zip, lưu trên máy hoặc Google Drive.
-- Build mặc định verCode = 20.
+- Khung hội thoại cập nhật theo thời gian thực: đang mở mà có tin mới (hoặc ảnh, tin bạn trả lời ở ứng dụng gốc) thì tự hiện thêm và cuộn xuống tin mới nhất, tự đánh dấu đã đọc.
+- Trả lời nhất quán hơn: bấm Gửi luôn thử trả lời trực tiếp trước (kể cả khi lúc mở chưa có nút trả lời nhưng thông báo mới vừa tới), chỉ khi không được mới chuyển sang Chép & mở. Nhãn nút và ghi chú tự đổi theo khả năng thực tế.
 
 ## Mới trong 1.19
-- Làm lại bố cục bàn phím tách đôi: hai khối đều, phím to hơn, tắt phím lặp theo mặc định.
-- Build mặc định verCode = 19.
+- Zalo: thông báo ảnh chỉ có chữ “[Hình ảnh]” (Zalo không kèm ảnh) nên VietHub hiện “🖼 Hình ảnh (mở Zalo để xem ảnh)”; dùng nút “Mở ứng dụng” để xem ảnh trong Zalo.
 
 ## Mới trong 1.18
-- Giữ phím chữ ra ký tự phụ (q..p ra 1..0, a ra @ ...).
-- Vuốt trái phím xoá để xoá cả từ (vuốt dài xoá nhiều từ), có nút Hoàn tác.
-- Tìm emoji bằng tiếng Việt: bảng emoji > nút 🔍 (từ khoá ở assets/dict/emoji_vi.txt).
-- Chế độ một tay sát trái / phải: menu bánh răng hoặc Cài đặt.
-- Build mặc định verCode = 18.
+- Chẩn đoán: ghi đầy đủ hơn các trường riêng của ứng dụng (ví dụ danh sách tin Zalo có thông tin ảnh) để tìm cách hiện ảnh Zalo và nội dung bình luận Facebook.
 
 ## Mới trong 1.17
-- Gợi ý theo ngữ cảnh: dựa trên 1-2 từ đứng trước, gợi ý được từ đơn hoặc cụm từ nối tiếp.
-- Kho câu mẫu ở assets/dict (có thể tự thêm câu, mỗi dòng một câu).
-- Tự học từ cách bạn viết, chỉ lưu trên máy; không học ở ô mật khẩu, email, địa chỉ web, tab ẩn danh. Có công tắc và nút xoá.
-- Build mặc định verCode = 17.
+- Gửi ảnh: khung trả lời có nút 🖼. Chọn ảnh trong máy, VietHub mở màn Chia sẻ của ứng dụng gốc (Zalo, Messenger, Telegram...) để bạn chọn người nhận và gửi (thông báo chỉ cho trả lời bằng chữ nên không gửi thẳng ảnh được).
 
 ## Mới trong 1.16
-- Sửa lỗi không gõ được tiếng Việt trên Chrome, trình duyệt khác và web app: bật Telex/VNI ở ô địa chỉ web; các ô này gõ trực tiếp (không gạch chân).
-- Build mặc định verCode = 16.
+- Sửa Cài đặt: “Giữ VietHub chạy nền” và “Vì sao có thông báo nội dung nhạy cảm bị ẩn?” hiện nhãn trạng thái “Đã bật / Chưa bật” (kiểm tra thật trên máy, không phải công tắc) thay cho công tắc; chạm hàng để mở nơi chỉnh hoặc xem giải thích.
 
 ## Mới trong 1.15
-- Chọn nguồn chuyển giọng nói thành chữ: mặc định của máy, Google ngoại tuyến, hoặc dịch vụ khác đã cài.
-- Tải gói Google ngoại tuyến (Việt / English) ngay trong Cài đặt (Android 13+).
-- Dịch: chọn chiều Tự động / → Tiếng Việt / Việt →; chiều → Việt dịch được tin vừa sao chép khi ô nhập trống.
-- Thêm tiếng Lào, Khmer, Mã Lai, Filipino, Myanmar.
-- Build mặc định verCode = 15.
+- Cài đặt: “Giữ VietHub chạy nền” và “Vì sao có thông báo nội dung nhạy cảm bị ẩn?” có công tắc hiện trạng thái thật (bật / tắt) và dòng giải thích đi kèm; chạm hàng để mở nơi chỉnh hoặc xem giải thích. Trạng thái tự cập nhật khi quay lại màn Cài đặt.
 
 ## Mới trong 1.14
-- Bàn phím tách đôi như iPad: khi xoay ngang, hoặc khi dùng điện thoại gập ở màn hình lớn (mở ra), bàn phím chia hai nửa sát hai cạnh để gõ bằng hai ngón cái. Shift, 123, #+=, globe, emoji nằm nửa trái; xoá, enter nằm nửa phải; phím cách tách làm hai.
-- Lặp lại phím ở xa: mỗi nửa hiện thêm phím mờ sát giữa của nửa kia (trái thêm y h n, phải thêm t g b) và gõ ra đúng ký tự đó. Tương tự cho hàng số và ký hiệu.
-- Cài đặt mới "Bàn phím tách đôi": Tắt / Tự động / Luôn bật, công tắc lặp phím, thanh độ rộng mỗi nửa. Chạm vào khoảng trống giữa hai nửa không gõ gì. Bảng emoji và ghi tạm vẫn rộng toàn màn hình.
-- Build mặc định verCode = 14.
+- Danh sách sát lề trái: bỏ khoảng trống bên trái, chữ bắt đầu ngay sau chấm chưa đọc; mỗi cuộc trò chuyện chỉ hiện 1 dòng nội dung, chạm để mở và đọc đầy đủ.
+- Khung trả lời tự đẩy lên trên bàn phím: khi bàn phím mở, cả khung (ô nhập, các nút) nằm trên bàn phím, phần hội thoại tự thu nhỏ và cuộn tới tin mới nhất, không bị bàn phím đè. Chạm vùng trống phía trên để đóng.
 
 ## Mới trong 1.13
-- Đổi tên app thành "VietKey by HuyArs".
-- Build mặc định verCode = 13.
+- Tạm thời bỏ tính năng bật thông báo cho tất cả ứng dụng: bỏ màn “Chọn ứng dụng gom thông báo”, bỏ bước chọn ứng dụng khi cài lần đầu và mục “Ngừng gom”.
+- Chỉ gom thông báo của các ứng dụng cơ bản: Cuộc gọi, Tin nhắn; Facebook, TikTok; Zalo, Messenger, Telegram; các ứng dụng Email (Gmail, Outlook, Yahoo Mail... và mọi thông báo loại email). Danh sách này hiện ở Cài đặt > Ứng dụng được gom.
+- Thông báo đã lưu của các ứng dụng khác không còn hiện trong danh sách và số tin chưa đọc (không bị xoá, vẫn có trong sao lưu).
 
 ## Mới trong 1.12
-- Telex: gõ w ở cuối từ tự đặt đúng chữ ư / ơ / ă (guiwr -> gửi, muaw -> mưa, muoiwf -> mười).
-- Build mặc định verCode = 12.
+- Nhận diện cuộc gọi: thông báo cuộc gọi nhỡ / cuộc gọi đến của điện thoại, Zalo, Messenger, Telegram... hiện với biểu tượng 📞 (đỏ nếu nhỡ) ở danh sách và giữa khung chat. Cuộc gọi đang đổ chuông trước đây bị bỏ qua nay cũng được ghi lại.
+- Nút “📞 Gọi lại” trong cuộc trò chuyện có cuộc gọi: bấm nút “Gọi lại” của ứng dụng gốc nếu có, không thì quay số theo số trong thông báo, không có số thì mở đúng cuộc trò chuyện.
 
 ## Mới trong 1.11
-- Thay âm gõ phím: 3 kiểu Mềm / Giòn / Trầm (file WAV trong assets/sounds, mô phỏng iPhone, không phải file của Apple).
-- Bỏ nút gói emoji trên thanh công cụ; giữ phím emoji ở hàng dưới để chọn gói.
-- Thêm tên tác giả dưới logo trong Cài đặt.
-- Build mặc định verCode = 11.
+- Cài đặt lần đầu: VietHub yêu cầu chọn ứng dụng nào được nhận thông báo (mặc định chưa gom ứng dụng nào cho tới khi bạn chọn xong). Người đang dùng bản cũ không bị hỏi lại. Đổi lại bất cứ lúc nào ở Cài đặt > Chọn ứng dụng gom thông báo.
 
 ## Mới trong 1.10
-- Nút dán nhanh: khi vừa sao chép văn bản hoặc ảnh (kể cả ảnh chụp màn hình được tự lưu), nội dung đó hiện đúng 1 lần trên thanh công cụ (cạnh các nút, trước bánh răng). Chạm để dán ngay, chạm × để bỏ qua. Bàn phím ẩn đi hoặc đổi ô nhập thì nút biến mất; nội dung vẫn nằm trong bảng ghi tạm. Không hiện ở ô mật khẩu. Có công tắc trong Cài đặt.
-- Âm gõ phím kiểu iPhone (tổng hợp bằng code, không cần file âm thanh): 3 loại như iOS (phím thường, xoá, phím chức năng). Có thanh chỉnh âm lượng 0-100% trong Cài đặt, thả thanh trượt để nghe thử.
-- Nâng bàn phím lên cao cho người ngón cái ngắn: thanh trượt "Nâng bàn phím lên" trong Cài đặt, hoặc chỉnh nhanh ngay trên bàn phím bằng nút ▲ ▼ trong menu bánh răng. Không áp dụng khi xoay ngang.
-- Build mặc định verCode = 10.
+- Sửa khung trả lời: khi bàn phím mở, khung chat tự thu nhỏ để ô nhập tin và các nút (Gửi, Mở ứng dụng, Ghim, Xoá) luôn hiện, không bị bàn phím che.
 
 ## Mới trong 1.9
-- Bong bóng phóng to phím vẽ lại giống iPhone: thân bo tròn, cổ thu hẹp bằng đúng phím, mép nối mềm, bóng đổ nhiều lớp; phím ngoài rìa (q, p...) lệch bong bóng vào trong như iOS.
-- Ô địa chỉ web / email: luôn hiện hàng ". ," cạnh dấu cách. Giữ phím "." để chọn đuôi .com .org .vn .info (trượt ngang chọn, thả tay để chèn). Ô email: phím "," đổi thành "@".
-- Telex: w một lần ra ư, bấm w lần nữa ra w (trước đây ra "uw"). Thêm tuỳ chọn "Telex mới: đặt dấu kiểu mới (hoà, thuý)"; tắt thì đặt dấu kiểu cũ (hòa, thúy).
-- Chạm hai lần dấu cách thành ". " ổn định hơn: không còn phụ thuộc vào việc đọc lại văn bản của ứng dụng và không còn đổi nhầm khi gõ nhanh. Có công tắc trong Cài đặt; không áp dụng ở ô mật khẩu, email, web, số.
-- Menu cập nhật: ẩn ô "Kho GitHub" và "Token" (vẫn dùng kho mặc định loveuhp/VietKey).
+- Zalo / Messenger / Telegram: thông báo dạng cuộc trò chuyện được tách thành từng tin theo giờ gửi thật (kể cả tin bạn đã trả lời), cuộc trò chuyện trong VietHub khớp thứ tự trong ứng dụng; ảnh gắn theo từng tin được lưu vào đúng tin.
+- Facebook: thông báo không có nội dung chính sẽ lấy dòng phụ, dòng tóm tắt hoặc ticker để hiện nội dung.
+- Thêm “Chẩn đoán Facebook / Zalo” trong Cài đặt: ghi cấu trúc thông báo thật của hai ứng dụng này (có nội dung, ảnh hay không và vì sao) để chỉnh tiếp cho đúng.
 
 ## Mới trong 1.8
-- Biểu tượng thanh công cụ vẽ lại đa sắc, nổi khối 3D, cùng một khung 24dp (Icons3D.kt).
-- Micro: màn hình ghi âm có sóng âm cuộn theo âm lượng thật, quầng sáng, nút micro đỏ với vòng sóng lan toả, xem trước chữ đang nhận diện. Chạm vùng này để dừng.
-- Dịch trực tiếp Việt <-> English, 中文, 日本語, 한국어, Français, Deutsch, Español, Русский, ไทย, Indonesia, Português, Italiano, العربية, हिन्दी.
-  Chạm nút dịch, gõ hoặc bôi đen văn bản: tiếng Việt dịch sang ngoại ngữ đã chọn, ngôn ngữ khác dịch sang tiếng Việt. Chạm kết quả để thay, giữ để chèn thêm. Dùng Google Translate (cần mạng, văn bản được gửi đi); không chạy ở ô mật khẩu/email/URL.
-- Emoji 17.0 (mặt méo, đám mây ẩu đả, cá voi sát thủ, sinh vật lông lá, trombone, lở đất, rương kho báu, diễn viên ba lê) tự hiện nếu máy vẽ được. Gói emoji thứ 4 "Android 17": cần file assets/fonts/emoji_android17.ttf (chạy tools/fetch_android17_emoji.sh). Noto 3D của Android 17 chưa phát hành dạng font; máy Android 17/Pixel 11 tự hiện Noto 3D ở gói "Hệ thống".
-- Cài đè: kiểm tra APK trước khi cài (đúng app, không hạ cấp, cùng chữ ký) và báo rõ nguyên nhân; có nút lưu APK + gỡ bản cũ khi khác chữ ký. Màn Cài đặt hiện mã chữ ký.
-
-### Để cài đè luôn được
-1. Mọi bản build phải dùng đúng app/vikey.keystore này (SHA-256 bắt đầu 92DC23A9). Đừng tạo lại khoá; hãy sao lưu file.
-2. verCode mỗi bản phải lớn hơn bản đã cài (-PverCode=N). Mặc định bản này là 8.
-3. Nếu máy đang cài bản ký bằng khoá khác (các bản trước 1.7), gỡ một lần rồi cài; sau đó cài đè bình thường.
+- Đồng bộ đã đọc theo thời gian thực với mọi ứng dụng: khi bạn đọc tin ở laptop, ở ứng dụng chính chủ hoặc trên đồng hồ và thông báo gốc tự biến mất, tin trong VietHub cũng thành đã đọc ngay. VietHub còn tự đối chiếu với thanh thông báo khi mở app hoặc khi kết nối lại. Bật / tắt ở Cài đặt > Đồng bộ đã đọc theo thời gian thực.
+- Hiện hình ảnh theo từng ứng dụng: ảnh bài đăng (Facebook...) và ảnh trong tin nhắn hiện thành ảnh nhỏ ở danh sách, ảnh lớn trong cuộc trò chuyện, chạm để xem toàn màn hình. Ảnh lưu trên máy, có trong sao lưu.
+- Facebook trả lời trực tiếp: nhận diện thêm nút trả lời của Facebook / Messenger; với ứng dụng không có nút trả lời, bật “Trả lời tự động (Trợ năng)” để bấm Gửi trong VietHub là tự mở đúng cuộc trò chuyện, điền và gửi giúp. Không bật thì vẫn dùng “Chép & mở”.
+- Cài đặt thêm lối tắt “Giữ VietHub chạy nền” (tắt tối ưu pin) để thông báo không bị hệ thống tắt ngầm.
 
 ## Mới trong 1.7
-- Bật/tắt "Gợi ý từ" thì dải gợi ý tự ẩn/hiện theo (menu bánh răng và Cài đặt).
-- Sửa cập nhật OTA: kho mặc định là loveuhp/VietKey; chọn bản build cao nhất; báo lỗi rõ ràng.
-- Khoá ký cố định (app/vikey.keystore, cùng khoá ci/vietkey.keystore) để cài đè OTA không bị Android từ chối.
-- Bảng ghi tạm: ảnh chụp màn hình hiện thumbnail lớn; bỏ giới hạn 40 mục tự xoá.
-- Tuỳ chọn màu nền bàn phím (ô màu hoặc mã #RRGGBB) và độ trong suốt nền.
-- Nút micro trên thanh công cụ: nhận diện giọng nói bằng Google (tiếng Việt / English theo ngôn ngữ bàn phím). Cần quyền micro.
-- 3 gói emoji: Hệ thống / Blobmoji / OpenMoji. Chọn bằng cách giữ phím emoji ở hàng dưới hoặc trong Cài đặt.
-  (OpenMoji: CC BY-SA 4.0, Blobmoji: Apache 2.0).
+- Mở đúng cuộc trò chuyện: VietHub nhớ liên kết theo từng cuộc trò chuyện (không chỉ theo từng thông báo) và hỏi thẳng thông báo đang hiện trên máy để lấy liên kết còn mới; nếu không còn liên kết thì báo rõ lý do thay vì lặng lẽ chỉ mở ứng dụng.
+- Trả lời cho mọi ứng dụng: ứng dụng có nút trả lời (kể cả nút dành cho đồng hồ) thì gửi thẳng; ứng dụng không có thì soạn trong VietHub, bấm “Chép & mở” để chép tin và mở đúng cuộc trò chuyện rồi dán.
+- Hiện số tin chưa đọc trên biểu tượng VietHub ngoài màn hình (bật / tắt trong Cài đặt; Android 13+ sẽ xin quyền thông báo một lần).
+
+## Mới trong 1.6
+- Gom theo đối tượng: các tin nhắn, thông báo từ cùng một người / nhóm trong cùng ứng dụng gộp thành MỘT dòng (hiện tin mới nhất và số tin chưa đọc). Chạm vào để xem toàn bộ cuộc trò chuyện theo thứ tự thời gian, tin đến bên trái, tin bạn trả lời bên phải.
+- Hiện cả tin trả lời: tin gửi từ VietHub được lưu vào đúng cuộc trò chuyện; tin bạn trả lời ở ứng dụng gốc cũng được nhận vào khi ứng dụng đó đưa tin của bạn vào thông báo. Trả lời xong khung chat vẫn mở để nhắn tiếp.
+- Logo VietHub và tên tác giả hiện ngay ở màn hình chính; bỏ liên kết GitHub trong thẻ giới thiệu ở Cài đặt.
+
+## Mới trong 1.5
+- Ghim ứng dụng: giữ lâu tên ứng dụng (hoặc một thông báo) để ghim cả ứng dụng, nhóm được ghim luôn nằm trên cùng và có biểu tượng 📌.
+- Giải thích “nội dung nhạy cảm bị ẩn”: do Android 15+ ẩn mã OTP khỏi ứng dụng đọc thông báo. Thông báo bị ẩn có ghi chú chạm để xem lý do và cách xử lý; thêm mục giải thích trong Cài đặt.
+- Cài đặt có thẻ giới thiệu: logo, tên, phiên bản, tác giả HuyArs và liên kết GitHub.
+
+## Mới trong 1.4
+- Gom thông báo theo ứng dụng: mỗi ứng dụng một nhóm với tên ứng dụng nổi bật (biểu tượng, số thông báo, huy hiệu chưa đọc), thông báo nằm bên dưới, mới nhất ở trên cùng. Chạm tên ứng dụng để thu gọn / mở rộng, mỗi nhóm hiện sẵn 3 thông báo mới nhất kèm nút “Xem thêm”, giữ lâu tên ứng dụng để đọc hết / xoá cả nhóm / ngừng gom. Tắt được ở Cài đặt > Gom theo ứng dụng.
+- Đọc toàn bộ nội dung thông báo: lấy cả cuộc trò chuyện (Zalo, Messenger, Telegram...), danh sách dòng (email) và văn bản dài; màn chi tiết cuộn được, chọn và sao chép được.
+- Trả lời: dòng nào trả lời nhanh được có dấu ↩; màn chi tiết luôn nói rõ khi không trả lời nhanh được và vì sao.
+
+## Mới trong 1.3
+- Đổi logo ứng dụng sang phong cách hiện đại: nền chuyển màu chàm - xanh dương - xanh ngọc, chồng thẻ thông báo trắng kèm chấm đỏ; có bản biểu tượng đơn sắc (themed icon) cho Android 13+.
+
+## Mới trong 1.2
+- Chọn ứng dụng để gom thông báo: màn mới liệt kê mọi ứng dụng đã cài (có biểu tượng, ô tìm kiếm, Bật / Tắt tất cả), hai chế độ “Tất cả ứng dụng” và “Chỉ ứng dụng chọn”.
+- Cập nhật OTA từ GitHub Releases (loveuhp/VietHub): Cài đặt > Cập nhật có Kiểm tra cập nhật, tải kèm tiến độ, cài đè bằng trình cài đặt của Android; tự kiểm tra nền khi mở app (tắt được).
+- Thêm quyền INTERNET và REQUEST_INSTALL_PACKAGES, chỉ dùng cho cập nhật OTA.
+
+## Mới trong 1.1
+- Bản đầu tiên: gom thông báo, lọc, tìm kiếm, ghim, trả lời nhanh, sao lưu / khôi phục.

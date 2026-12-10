@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phát hành một bản cập nhật VietKeyboard: tự nâng phiên bản, thêm changelog, đóng gói zip.
+"""Phát hành một bản cập nhật VietHub: tự nâng phiên bản, thêm changelog, đóng gói zip.
 
 Cách dùng (chạy ở thư mục gốc dự án hoặc bất cứ đâu):
     1. Ghi các thay đổi của bản mới vào changes/NEXT.md (mỗi dòng một ý, bắt đầu bằng "- ").
@@ -13,7 +13,7 @@ Script sẽ:
     - ghi app/src/main/assets/changelog.txt (toàn bộ lịch sử thay đổi, đóng gói trong APK để app luôn hiện changelog của bản đang cài);
     - ghi changes/LATEST.md (chỉ mục của bản vừa phát hành, tiện dán vào GitHub Release);
     - làm trống changes/NEXT.md;
-    - đóng gói ../VietKeyboard-v1_65.zip (bỏ build, .gradle, .idea, local.properties).
+    - đóng gói ../VietHub-v1_65.zip (bỏ build, .gradle, .idea, local.properties).
 
 Tuỳ chọn:
     --dry-run      chỉ in ra việc sẽ làm, không ghi gì
@@ -107,10 +107,10 @@ def update_readme(text, version, notes):
     header = "## Mới trong " + version
     if any(l.strip() == header for l in text.splitlines()):
         die("README.md đã có mục '%s' rồi (đã phát hành bản này?)." % header)
-    # tiêu đề: "# VietKey by HuyArs 1.64 – ..."
-    text, n = re.subn(r"^(# VietKey by HuyArs )\d+\.\d+", r"\g<1>" + version, text, count=1, flags=re.M)
+    # tiêu đề: "# VietHub by HuyArs 1.64 – ..."
+    text, n = re.subn(r"^(# VietHub by HuyArs )\d+\.\d+", r"\g<1>" + version, text, count=1, flags=re.M)
     if n == 0:
-        print("Cảnh báo: không thấy dòng tiêu đề '# VietKey by HuyArs X.YY' trong README.md", file=sys.stderr)
+        print("Cảnh báo: không thấy dòng tiêu đề '# VietHub by HuyArs X.YY' trong README.md", file=sys.stderr)
     section = header + "\n" + "\n".join(notes) + "\n\n"
     m = re.search(r"^## Mới trong ", text, flags=re.M)
     if m:
@@ -142,7 +142,7 @@ def make_zip(path, version_tag):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Nâng phiên bản + changelog + đóng gói zip VietKeyboard")
+    ap = argparse.ArgumentParser(description="Nâng phiên bản + changelog + đóng gói zip VietHub")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-zip", action="store_true")
     ap.add_argument("--pack-only", action="store_true")
@@ -156,7 +156,7 @@ def main():
     if a.pack_only:
         out_dir = Path(a.out).resolve() if a.out else ROOT.parent
         out_dir.mkdir(parents=True, exist_ok=True)
-        zip_name = "VietKeyboard-v%s.zip" % cur_ver.replace(".", "_")
+        zip_name = "VietHub-v%s.zip" % cur_ver.replace(".", "_")
         zp = out_dir / zip_name
         write_changelog_asset(README.read_text(encoding="utf-8"))
         if zp.exists():
@@ -169,7 +169,7 @@ def main():
     if new_build <= cur_build:
         die("BUILD mới (%d) phải lớn hơn BUILD hiện tại (%d), nếu không Android coi là hạ cấp và từ chối cài đè." % (new_build, cur_build))
 
-    zip_name = "VietKeyboard-v%s.zip" % new_ver.replace(".", "_")
+    zip_name = "VietHub-v%s.zip" % new_ver.replace(".", "_")
     out_dir = Path(a.out).resolve() if a.out else ROOT.parent
     print("Phiên bản: %s (build %d)  ->  %s (build %d)" % (cur_ver, cur_build, new_ver, new_build))
     print("Changelog (%d dòng):" % len(notes))
