@@ -1,4 +1,4 @@
-# VietKey by HuyArs 1.128 – Bàn phím tiếng Việt (giao diện iOS)
+# VietKey by HuyArs 1.129 – Bàn phím tiếng Việt (giao diện iOS)
 
 Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upload zip lên GitHub để tự build APK.
 
@@ -11,6 +11,9 @@ Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upl
 - Bảng ghi tạm: văn bản + hình ảnh, ảnh hiện thumbnail lớn, giữ để ghim. Không tự xoá, chỉ xoá khi bạn xoá từng mục hoặc bấm Xoá hết.
 - Phím quả địa cầu cạnh 123: chạm đổi Việt/English, giữ mở menu. Tuỳ chọn hiện dấu , . cạnh phím cách.
 - Tự viết hoa đầu câu có thể tắt. Font Inter (OFL) giống SF; emoji dùng bộ emoji của hệ thống.
+
+## Mới trong 1.129
+- Trang "Về ứng dụng & Thiết bị" thu nhỏ thêm và tự co theo chiều cao màn hình (cỡ chữ tính theo dp, không phụ thuộc cỡ chữ hệ thống) để luôn hiện trọn vẹn trong một màn hình, không phải cuộn.
 
 ## Mới trong 1.128
 - Trang "Về ứng dụng & Thiết bị" thiết kế lại gọn để hiện đủ nội dung trên một màn hình, không còn bị lẹm (cỡ chữ và khoảng cách nhỏ lại, bóng thẻ không bị cắt, tự chừa chỗ cho thanh trạng thái / điều hướng); thêm dòng trạng thái bàn phím, dung lượng dữ liệu, nguồn cập nhật.

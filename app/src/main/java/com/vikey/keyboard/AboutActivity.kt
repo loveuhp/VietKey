@@ -40,7 +40,13 @@ class AboutActivity : Activity() {
 
     private val prefs by lazy { getSharedPreferences("vikey", MODE_PRIVATE) }
     private val d by lazy { resources.displayMetrics.density }
-    private fun px(v: Int) = (v * d).toInt()
+    /** Hệ số co theo chiều cao màn hình (đo bằng dp, không phụ thuộc cỡ chữ hệ thống) để nội dung luôn vừa một màn hình. */
+    private val u: Float by lazy {
+        val availDp = resources.displayMetrics.heightPixels / d - 80f   // trừ thanh trạng thái + điều hướng
+        (availDp / 700f).coerceIn(0.68f, 1f)
+    }
+    private fun px(v: Int) = (v * d * u).toInt()
+    private fun TextView.sz(v: Float) { setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, v * u) }
 
     private val blue = 0xFF007AFF.toInt()
     private val green = 0xFF34C759.toInt()
@@ -86,14 +92,14 @@ class AboutActivity : Activity() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(px(14), px(8), px(14), px(20))
+            setPadding(px(12), px(4), px(12), px(8))
             clipChildren = false; clipToPadding = false   // để bóng đổ của thẻ không bị cắt
         }
 
         // ===== tiêu đề =====
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(px(2), px(2), 0, px(10))
+            setPadding(px(2), px(2), 0, px(6))
         }
         val back = FrameLayout(this).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(cardBg) }
@@ -102,15 +108,15 @@ class AboutActivity : Activity() {
             setOnClickListener { finish() }
         }
         back.addView(LineIcon(this, LineIcon.BACK).apply { color = tx },
-            FrameLayout.LayoutParams(px(22), px(22), Gravity.CENTER))
-        head.addView(back, LinearLayout.LayoutParams(px(42), px(42)))
+            FrameLayout.LayoutParams(px(20), px(20), Gravity.CENTER))
+        head.addView(back, LinearLayout.LayoutParams(px(38), px(38)))
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(12), 0, 0, 0) }
         titles.addView(TextView(this).apply {
-            text = "THÔNG TIN HỆ THỐNG"; textSize = 11.5f; setTypeface(null, Typeface.BOLD)
+            text = "THÔNG TIN HỆ THỐNG"; sz(10.5f); setTypeface(null, Typeface.BOLD)
             letterSpacing = 0.1f; setTextColor(accent); includeFontPadding = false
         })
         titles.addView(TextView(this).apply {
-            text = "Về ứng dụng & Thiết bị"; textSize = 21f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            text = "Về ứng dụng & Thiết bị"; sz(18.5f); setTypeface(null, Typeface.BOLD); setTextColor(tx)
             includeFontPadding = false; setPadding(0, px(2), 0, 0)
         })
         head.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -121,7 +127,7 @@ class AboutActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             background = rounded(cardBg, 24)
             elevation = px(3).toFloat()
-            setPadding(px(18), px(16), px(18), px(12))
+            setPadding(px(16), px(12), px(16), px(6))
         }
 
         // logo: nền xanh nhạt bo góc + biểu tượng VietKey
@@ -140,14 +146,14 @@ class AboutActivity : Activity() {
                 }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             }
         }
-        logoBox.addView(logo, FrameLayout.LayoutParams(px(50), px(50), Gravity.CENTER))
-        card.addView(logoBox, LinearLayout.LayoutParams(px(70), px(70)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        logoBox.addView(logo, FrameLayout.LayoutParams(px(40), px(40), Gravity.CENTER))
+        card.addView(logoBox, LinearLayout.LayoutParams(px(56), px(56)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         card.addView(TextView(this).apply {
-            text = "VietKey"; textSize = 25f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            text = "VietKey"; sz(21f); setTypeface(null, Typeface.BOLD); setTextColor(tx)
             gravity = Gravity.CENTER; includeFontPadding = false
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) })
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(5) })
         card.addView(TextView(this).apply {
-            text = "Bàn phím tiếng Việt · Telex / VNI"; textSize = 14f; setTextColor(accent)
+            text = "Bàn phím tiếng Việt · Telex / VNI"; sz(12.5f); setTextColor(accent)
             gravity = Gravity.CENTER
         })
 
@@ -156,38 +162,38 @@ class AboutActivity : Activity() {
         chips.addView(chip("v${ver.substringBefore(" ")}", if (dark) 0x3334C759 else 0x2634C759, okText))
         chips.addView(chip("Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}", if (dark) 0x33007AFF else 0x1F007AFF, accent),
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = px(8) })
-        card.addView(chips, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(10) })
+        card.addView(chips, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(6) })
 
         // nút kiểm tra cập nhật (viền xanh lá)
         val btn = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
             background = rounded(if (dark) 0x1F34C759 else 0x1A34C759, 14, 2, 0x6634C759)
-            setPadding(px(20), px(9), px(20), px(9))
+            setPadding(px(18), px(6), px(18), px(6))
             isClickable = true
             setOnClickListener { if (!busy) startCheck() }
         }
         btnCheckIcon = LineIcon(this, LineIcon.REFRESH).apply { color = okText }
-        btn.addView(btnCheckIcon, LinearLayout.LayoutParams(px(19), px(19)))
+        btn.addView(btnCheckIcon, LinearLayout.LayoutParams(px(17), px(17)))
         btnCheckText = TextView(this).apply {
-            text = "Kiểm tra bản cập nhật"; textSize = 15f; setTypeface(null, Typeface.BOLD)
+            text = "Kiểm tra bản cập nhật"; sz(13.5f); setTypeface(null, Typeface.BOLD)
             setTextColor(okText); setPadding(px(8), 0, 0, 0)
         }
         btn.addView(btnCheckText)
         card.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = px(12) })
+            .apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = px(8) })
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100; visibility = View.GONE
             progressTintList = android.content.res.ColorStateList.valueOf(green)
         }
-        card.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(6)).apply { topMargin = px(10) })
+        card.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(5)).apply { topMargin = px(6) })
         checkResult = TextView(this).apply {
-            textSize = 13.5f; setTextColor(gray); gravity = Gravity.CENTER; visibility = View.GONE
-            setPadding(0, px(6), 0, 0)
+            sz(12f); setTextColor(gray); gravity = Gravity.CENTER; visibility = View.GONE
+            setPadding(0, px(4), 0, 0)
         }
         card.addView(checkResult)
 
         card.addView(View(this).apply { setBackgroundColor(sep) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { topMargin = px(12); bottomMargin = px(2) })
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { topMargin = px(8); bottomMargin = px(0) })
 
         // ===== các dòng thông tin (gọn, mỗi dòng 1-2 dòng chữ) =====
         val mk = Build.MANUFACTURER.uppercase()
@@ -216,19 +222,18 @@ class AboutActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             background = rounded(cardBg, 24)
             elevation = px(3).toFloat()
-            setPadding(px(18), px(14), px(18), px(14))
+            setPadding(px(16), px(10), px(16), px(10))
         }
         about.addView(TextView(this).apply {
-            text = "Bản quyền & Tác giả"; textSize = 17f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            text = "Bản quyền & Tác giả"; sz(15f); setTypeface(null, Typeface.BOLD); setTextColor(tx)
         })
         about.addView(TextView(this).apply {
-            text = "Phát triển bởi Trần Huy (HuyArs 098 2324 000). VietKey giúp gõ tiếng Việt nhanh, " +
-                "gợi ý đúng thói quen của bạn và giữ dữ liệu gõ phím ở lại trên máy.\nBuild ${buildCode()} · chữ ký ${Updater.certShort(this@AboutActivity)}"
-            textSize = 13.5f; setTextColor(gray); setLineSpacing(0f, 1.1f)
-            setPadding(0, px(6), 0, 0)
+            text = "Phát triển bởi Trần Huy (HuyArs 098 2324 000). Gõ tiếng Việt nhanh, gợi ý đúng thói quen, dữ liệu gõ phím ở lại trên máy.\nBuild ${buildCode()} · chữ ký ${Updater.certShort(this@AboutActivity)}"
+            sz(12f); setTextColor(gray); setLineSpacing(0f, 1.05f)
+            setPadding(0, px(4), 0, 0)
         })
         page.addView(about, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = px(12) })
+            .apply { topMargin = px(8) })
 
         val sv = ScrollView(this).apply {
             setBackgroundColor(bg); isFillViewport = true; clipChildren = false; clipToPadding = false
@@ -292,23 +297,23 @@ class AboutActivity : Activity() {
     private fun buildCode(): Int = try { Updater.currentBuild(this) } catch (e: Exception) { 0 }
 
     private fun chip(t: String, bgc: Int, fg: Int) = TextView(this).apply {
-        text = t; textSize = 14f; setTypeface(null, Typeface.BOLD); setTextColor(fg)
+        text = t; sz(12.5f); setTypeface(null, Typeface.BOLD); setTextColor(fg)
         background = rounded(bgc, 16)
-        setPadding(px(14), px(5), px(14), px(5))
+        setPadding(px(12), px(3), px(12), px(3))
     }
 
     /** Một dòng thông tin: biểu tượng nét mảnh bên trái, nhãn nhỏ xám ở trên, nội dung đậm ở dưới. tag = TextView nội dung. */
     private fun infoRow(kind: Int, label: String, value: String, onClick: (() -> Unit)? = null): LinearLayout {
         val r = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, px(7), 0, px(7))
+            setPadding(0, px(4), 0, px(4))
         }
         r.addView(LineIcon(this, kind).apply { color = accent },
-            LinearLayout.LayoutParams(px(22), px(22)).apply { topMargin = px(12); rightMargin = px(14); leftMargin = px(2) })
+            LinearLayout.LayoutParams(px(20), px(20)).apply { topMargin = px(9); rightMargin = px(12); leftMargin = px(2) })
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(TextView(this).apply { text = label; textSize = 13f; setTextColor(gray) })
+        col.addView(TextView(this).apply { text = label; sz(11.5f); setTextColor(gray) })
         val v = TextView(this).apply {
-            text = value; textSize = 15.5f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            text = value; sz(14f); setTypeface(null, Typeface.BOLD); setTextColor(tx)
             setLineSpacing(0f, 1.0f)
         }
         col.addView(v)
