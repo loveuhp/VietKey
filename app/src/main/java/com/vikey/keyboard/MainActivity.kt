@@ -295,6 +295,7 @@ class MainActivity : Activity() {
                 val cur = Updater.currentBuild(this)
                 val info = Updater.fetchLatest(repo, token, cur)
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     checking = false
                     if (downloading) { refreshTopUpdate(); return@runOnUiThread }
                     if (info.build > cur) {
@@ -313,6 +314,7 @@ class MainActivity : Activity() {
                 }
             } catch (e: Exception) {
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     checking = false; checkErr = true
                     stUpdate.text = e.message ?: "Lỗi kiểm tra"; stUpdate.setTextColor(0xFFFF3B30.toInt())
                     refreshTopUpdate()
@@ -770,21 +772,28 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(px(16), px(10), px(18), px(4))
         }
-        barRow.addView(ImageView(this).apply {
-            setImageDrawable(resources.getDrawable(R.mipmap.ic_launcher, theme))
-            // logo bo tròn hoàn toàn: cắt theo hình tròn, kèm bóng nhẹ
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF0A5FE0.toInt()) }
+        // logo vuông bo góc như ngoài launcher: tự vẽ nền + biểu tượng (không dùng mặt nạ của máy, nên máy nào cũng giống nhau)
+        val logo = FrameLayout(this).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = px(11).toFloat(); setColor(0xFF0A5FE0.toInt()) }
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             clipToOutline = true
             elevation = px(3).toFloat()
+            // canvas biểu tượng 108dp chỉ hiện vùng giữa 72dp -> phóng 1,5 lần cho khớp launcher
+            for (res in intArrayOf(R.drawable.ic_launcher_background, R.drawable.ic_launcher_foreground)) {
+                addView(ImageView(this@MainActivity).apply {
+                    setImageDrawable(resources.getDrawable(res, theme))
+                    scaleType = ImageView.ScaleType.FIT_XY
+                    scaleX = 1.5f; scaleY = 1.5f
+                }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            }
             setOnClickListener {
                 val on = !notesOn
                 prefs.edit().putBoolean("notesOn", on).apply()
                 for (n in notes) n.visibility = if (on) View.VISIBLE else View.GONE
                 Toast.makeText(this@MainActivity, if (on) "Đã hiện chú thích" else "Đã ẩn chú thích (chạm logo để hiện lại)", Toast.LENGTH_SHORT).show()
             }
-        }, LinearLayout.LayoutParams(px(46), px(46)))
+        }
+        barRow.addView(logo, LinearLayout.LayoutParams(px(46), px(46)))
         val ht = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(12), 0, px(8), 0) }
         ht.addView(TextView(this).apply {
             text = "VietKey by HuyArs"; textSize = 17.5f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
@@ -888,6 +897,7 @@ class MainActivity : Activity() {
             switchRow("Vuốt phím cách để đổi ngôn ngữ", prefs.getBoolean("swipeLang", false), "Khi hiện dấu , và . thì ẩn phím địa cầu") { prefs.edit().putBoolean("swipeLang", it).apply() },
             sliderRow("Chiều cao phím", "keyScale", 80, 130, 100),
             sliderRow("Tốc độ hiệu ứng phím nổi", "popSpeed", 0, 100, 70),
+            switchRow("Chống chạm nhầm phím", prefs.getBoolean("touchAssist", true), "Bù lệch ngón cái; phím chỉ đổi khi ngón ra hẳn khỏi phím") { prefs.edit().putBoolean("touchAssist", it).apply() },
             switchRow("Giữ phím chữ ra ký tự phụ", prefs.getBoolean("altKeys", true)) { prefs.edit().putBoolean("altKeys", it).apply() },
             switchRow("Vuốt trái để xoá chữ", prefs.getBoolean("swipeDel", true), "Vuốt từ bất kỳ đâu trên phím") { prefs.edit().putBoolean("swipeDel", it).apply() },
             switchRow("Vuốt xuống để hạ bàn phím", prefs.getBoolean("swipeDown", true), "Vuốt từ bất kỳ đâu trên phím") { prefs.edit().putBoolean("swipeDown", it).apply() }
@@ -1159,7 +1169,7 @@ class MainActivity : Activity() {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 isClickable = true
-                setOnClickListener { selectTab(i) }
+                setOnClickListener { if (i == curTab) tabIcons[i].play() else selectTab(i) }
             }
             val holder = FrameLayout(this)
             val ic = TabIcon(this, i)
@@ -1204,8 +1214,12 @@ class MainActivity : Activity() {
             tabLabels[i].setTextColor(col)
             tabLabels[i].setTypeface(null, if (sel) Typeface.BOLD else Typeface.NORMAL)
             val sc = if (sel) 1.12f else 1f
-            if (animate) tabIcons[i].animate().scaleX(sc).scaleY(sc).setDuration(220).start()
-            else { tabIcons[i].scaleX = sc; tabIcons[i].scaleY = sc }
+            if (animate) {
+                tabIcons[i].animate().cancel()
+                tabIcons[i].animate().scaleX(sc).scaleY(sc).setDuration(if (sel) 380 else 220)
+                    .setInterpolator(if (sel) android.view.animation.OvershootInterpolator(2.2f) else android.view.animation.DecelerateInterpolator()).start()
+                if (sel) tabIcons[i].play()
+            } else { tabIcons[i].scaleX = sc; tabIcons[i].scaleY = sc }
         }
     }
 

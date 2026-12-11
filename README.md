@@ -1,4 +1,4 @@
-# VietKey by HuyArs 1.124 – Bàn phím tiếng Việt (giao diện iOS)
+# VietKey by HuyArs 1.126 – Bàn phím tiếng Việt (giao diện iOS)
 
 Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upload zip lên GitHub để tự build APK.
 
@@ -11,6 +11,14 @@ Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upl
 - Bảng ghi tạm: văn bản + hình ảnh, ảnh hiện thumbnail lớn, giữ để ghim. Không tự xoá, chỉ xoá khi bạn xoá từng mục hoặc bấm Xoá hết.
 - Phím quả địa cầu cạnh 123: chạm đổi Việt/English, giữ mở menu. Tuỳ chọn hiện dấu , . cạnh phím cách.
 - Tự viết hoa đầu câu có thể tắt. Font Inter (OFL) giống SF; emoji dùng bộ emoji của hệ thống.
+
+## Mới trong 1.126
+- Chống chạm nhầm phím (mục mới "Chống chạm nhầm phím" trong tab Giao diện, mặc định bật): bù lệch ngón cái bằng cách dịch điểm chạm lên 1,5dp khi chọn hàng phím; khi ngón lăn nhẹ ra mép phím, phím chỉ đổi sang phím bên cạnh khi ngón đã ra khỏi phím cũ quá 4dp, nên chạm vào sát mép hai phím không còn nhảy chữ.
+- Ổn định hơn: lỗi bất ngờ trong lúc vẽ hoặc xử lý chạm không còn làm sập bàn phím (chỉ bỏ qua khung hình / cú chạm đó và dọn sạch trạng thái chạm); bàn phím bị ẩn giữa chừng khi đang giữ phím xoá thì dừng hẳn lặp xoá; thiếu bộ nhớ khi tải ảnh dán nhanh không làm sập; màn Cài đặt đã đóng không còn cập nhật giao diện khi kiểm tra bản mới xong.
+
+## Mới trong 1.125
+- Bốn biểu tượng ở thanh tab đáy màn Cài đặt có hoạt cảnh riêng khi chọn: bàn phím (các phím nảy lên lần lượt như đang gõ), thanh trượt (ba nút gạt lắc qua lại rồi về chỗ), micro (nở nhẹ, sóng âm lan ra hai bên), bánh răng (xoay 90° có đà, hơi lố rồi chốt). Biểu tượng được chọn còn nảy nhẹ; chạm lại tab đang chọn để xem lại hoạt cảnh.
+- Logo VietKey ở góc trái trên cùng đổi từ hình tròn sang hình vuông bo góc, giống biểu tượng ngoài launcher (tự vẽ nên máy nào cũng cùng một hình).
 
 ## Mới trong 1.124
 - Sửa lỗi build trên GitHub do Maven Central giới hạn tải (429).

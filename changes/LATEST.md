@@ -1,2 +1,3 @@
-## Mới trong 1.124
-- Sửa lỗi build trên GitHub do Maven Central giới hạn tải (429).
+## Mới trong 1.126
+- Chống chạm nhầm phím (mục mới "Chống chạm nhầm phím" trong tab Giao diện, mặc định bật): bù lệch ngón cái bằng cách dịch điểm chạm lên 1,5dp khi chọn hàng phím; khi ngón lăn nhẹ ra mép phím, phím chỉ đổi sang phím bên cạnh khi ngón đã ra khỏi phím cũ quá 4dp, nên chạm vào sát mép hai phím không còn nhảy chữ.
+- Ổn định hơn: lỗi bất ngờ trong lúc vẽ hoặc xử lý chạm không còn làm sập bàn phím (chỉ bỏ qua khung hình / cú chạm đó và dọn sạch trạng thái chạm); bàn phím bị ẩn giữa chừng khi đang giữ phím xoá thì dừng hẳn lặp xoá; thiếu bộ nhớ khi tải ảnh dán nhanh không làm sập; màn Cài đặt đã đóng không còn cập nhật giao diện khi kiểm tra bản mới xong.

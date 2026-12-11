@@ -517,6 +517,7 @@ class KeyboardView(ctx: Context) : View(ctx) {
         edgeRdp = p.getInt("edgeR", 0).coerceIn(0, 60)
         altOn = p.getBoolean("altKeys", true)
         swipeDel = p.getBoolean("swipeDel", true)
+        touchAssist = p.getBoolean("touchAssist", true)
         swipeDown = p.getBoolean("swipeDown", true)
         oneHand = p.getInt("oneHand", 0).coerceIn(0, 2)
         emoSearch = false
@@ -738,7 +739,7 @@ class KeyboardView(ctx: Context) : View(ctx) {
                 var s = 1
                 while (o.outWidth / s > 160 || o.outHeight / s > 160) s *= 2
                 quickBmp = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s })
-            } catch (e: Exception) { }
+            } catch (e: Throwable) { quickBmp = null }
         }
         layoutKeys(); invalidate()
     }
@@ -865,6 +866,7 @@ class KeyboardView(ctx: Context) : View(ctx) {
 
     // ---------- vuốt trái phím xoá + hoàn tác ----------
     private var swipeDel = true
+    private var touchAssist = true   // chống chạm nhầm: bù lệch ngón cái + chỉ đổi phím khi ngón ra hẳn khỏi phím cũ
     private var swipeDown = true
     private val swipeSink = Key("", SWIPESINK)  // phím giả: cú vuốt đã nhận, không gõ ký tự khi nhấc tay
     private val sx = FloatArray(16)
@@ -1394,6 +1396,12 @@ class KeyboardView(ctx: Context) : View(ctx) {
     private fun isPanel() = page == Page.EMOJI || page == Page.CLIP
 
     override fun onDraw(cv: Canvas) {
+        // lưới an toàn: một lỗi vẽ hiếm gặp chỉ làm bỏ qua khung hình đó, không làm sập cả bàn phím
+        val sc = cv.save()
+        try { drawAll(cv) } catch (e: Exception) { } finally { cv.restoreToCount(sc) }
+    }
+
+    private fun drawAll(cv: Canvas) {
         if (!emoScroller.isFinished && emoScroller.computeScrollOffset()) {
             emoScroll = emoScroller.currX.toFloat().coerceIn(0f, maxEmoScroll())
             postInvalidateOnAnimation()
@@ -2192,6 +2200,8 @@ class KeyboardView(ctx: Context) : View(ctx) {
 
     override fun onDetachedFromWindow() {
         stopEmoFling(); endEmoTouch()
+        abortTouches()   // bàn phím bị ẩn giữa chừng khi đang giữ phím xoá: không để lặp xoá mãi
+        vcClear()
         super.onDetachedFromWindow()
     }
 
@@ -3260,6 +3270,23 @@ class KeyboardView(ctx: Context) : View(ctx) {
     }
 
     // ---------- chạm ----------
+    /** Ngón vẫn coi là đang ở phím cũ nếu chưa ra khỏi mép phím quá 4dp (ngón lăn nhẹ khi gõ không làm nhảy sang phím bên cạnh). */
+    private fun stillOnKey(k: Key, x: Float, y: Float): Boolean {
+        if (k.r.isEmpty) return false
+        val m = 4f * dp
+        val yy = y - 1.5f * dp
+        return x >= k.r.left - m && x <= k.r.right + m && yy >= k.r.top - m && yy <= k.r.bottom + m
+    }
+
+    /** Dọn sạch mọi trạng thái chạm đang dở (dùng khi có lỗi bất ngờ hoặc khi view bị gỡ khỏi cửa sổ): tránh kẹt phím, tránh lặp xoá mãi. */
+    private fun abortTouches() {
+        handler.removeCallbacks(repeater); handler.removeCallbacks(globeHold); handler.removeCallbacks(trackStart)
+        handler.removeCallbacks(trResHold); handler.removeCallbacks(suffixHold); handler.removeCallbacks(emojiHold)
+        handler.removeCallbacks(altHold); handler.removeCallbacks(clipLong)
+        altKey = null; altActive = false; suffixOpen = false; suffixKey = null
+        pressed.clear(); flickFrom.clear(); trackpad = false; gridTouch = false
+    }
+
     private fun keyAt(x: Float, y: Float): Key? {
         if (rows.isEmpty()) return null
         if (y > height - liftPx()) return null // vùng đệm do nâng bàn phím: không có phím
@@ -3282,7 +3309,9 @@ class KeyboardView(ctx: Context) : View(ctx) {
             if (fullKey.r.contains(x, y)) return fullKey
         }
         if (page == Page.PIN) for (row in rows) for (k in row) if (k.r.contains(x, y)) return k // nút Xong cao nhiều hàng
-        val ri = ((y - (rowsTop - gapV / 2)) / (rh() + gapV)).toInt().coerceIn(0, rows.size - 1)
+        // ngón cái thường chạm thấp hơn tâm phím: dịch điểm chạm lên 1,5dp khi chọn hàng
+        val yy = if (touchAssist) y - 1.5f * dp else y
+        val ri = ((yy - (rowsTop - gapV / 2)) / (rh() + gapV)).toInt().coerceIn(0, rows.size - 1)
         var best: Key? = null; var bd = Float.MAX_VALUE
         for (k in rows[ri]) {
             val dx = if (x < k.r.left) k.r.left - x else if (x > k.r.right) x - k.r.right else 0f
@@ -3494,6 +3523,10 @@ class KeyboardView(ctx: Context) : View(ctx) {
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        return try { handleTouch(e) } catch (ex: Exception) { abortTouches(); invalidate(); true }
+    }
+
+    private fun handleTouch(e: MotionEvent): Boolean {
         if (loan.open) {
             val i = e.actionIndex
             when (e.actionMasked) {
@@ -3775,6 +3808,7 @@ class KeyboardView(ctx: Context) : View(ctx) {
                 val nk = keyAt(e.getX(i), e.getY(i))
                 if (old.code == DEL && swipeDel && lastX < delDownX && !emoSearch && !gmOn) continue
                 if (altActive && old === altKey) continue
+                if (nk != null && nk !== old && touchAssist && old.code > 0 && nk.code > 0 && stillOnKey(old, lastX, lastY)) continue
                 if (nk != null && nk !== old) { cancelHold(old); if (altKey === old) altKey = null; pressed[id] = nk; flickFrom.remove(id) }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
