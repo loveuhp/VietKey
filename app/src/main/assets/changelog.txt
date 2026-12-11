@@ -1,3 +1,7 @@
+## Mới trong 1.128
+- Trang "Về ứng dụng & Thiết bị" thiết kế lại gọn để hiện đủ nội dung trên một màn hình, không còn bị lẹm (cỡ chữ và khoảng cách nhỏ lại, bóng thẻ không bị cắt, tự chừa chỗ cho thanh trạng thái / điều hướng); thêm dòng trạng thái bàn phím, dung lượng dữ liệu, nguồn cập nhật.
+- Nút "Kiểm tra bản cập nhật" ở trang này: nếu có bản mới thì tự tải về và cài đè ngay (hiện phần trăm tải), không cần quay lại màn Cài đặt.
+
 ## Mới trong 1.127
 - Mục mới "Về ứng dụng & Thiết bị" ở cuối tab Hệ thống: mở trang thông tin kiểu thẻ bo góc gồm logo, tên, chip phiên bản / Android, nút Kiểm tra bản cập nhật (báo ngay "mới nhất" hoặc "có bản mới" và đưa về màn Cài đặt để cập nhật), các dòng thông tin có biểu tượng nét mảnh (kiểu gõ, lõi xử lý, gợi ý thông minh, bảo mật dữ liệu, quyền hệ thống, thiết bị đang dùng, gói & chữ ký), nút Lịch sử thay đổi và khung Bản quyền & Tác giả; theo giao diện sáng / tối của màn Cài đặt.
 

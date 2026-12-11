@@ -1414,5 +1414,8 @@ class MainActivity : Activity() {
         else if (!downloading) stUpdate.text = ""
     }
 
-    companion object { const val DEFAULT_REPO = "loveuhp/VietKey" }
+    companion object {
+        const val DEFAULT_REPO = "loveuhp/VietKey"
+        fun repoOf(p: android.content.SharedPreferences): String = p.getString("updRepo", DEFAULT_REPO) ?: DEFAULT_REPO
+    }
 }

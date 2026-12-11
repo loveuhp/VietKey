@@ -1,5 +1,7 @@
 package com.vikey.keyboard
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -10,22 +12,29 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.animation.LinearInterpolator
+import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import java.io.File
 
 /**
- * Trang "Về ứng dụng & Thiết bị" (mở từ tab Hệ thống): logo, tên, phiên bản, nút kiểm tra cập nhật,
- * các dòng thông tin kèm biểu tượng nét mảnh, thiết bị đang dùng và khung bản quyền.
- * Màu sáng / tối theo cùng lựa chọn "Giao diện màn Cài đặt" của MainActivity.
+ * Trang "Về ứng dụng & Thiết bị" (mở từ tab Hệ thống), thiết kế gọn để hiện đủ nội dung trên một màn hình.
+ * Nút "Kiểm tra bản cập nhật": nếu có bản mới thì tự tải về và cài đè ngay, không hỏi thêm.
+ * Màu sáng / tối theo "Giao diện màn Cài đặt" của MainActivity.
  */
 class AboutActivity : Activity() {
 
@@ -46,11 +55,17 @@ class AboutActivity : Activity() {
     private val tx: Int get() = if (dark) Color.WHITE else Color.BLACK
     private val sep: Int get() = if (dark) 0xFF38383A.toInt() else 0xFFE5E5EA.toInt()
     private val accent: Int get() = if (dark) 0xFF64B0FF.toInt() else 0xFF0A5FD0.toInt()
+    private val okText: Int get() = if (dark) 0xFF6EE08C.toInt() else 0xFF1E7A38.toInt()
 
-    private var checking = false
+    @Volatile private var busy = false
+    @Volatile private var installing = false
+    private var spin: ObjectAnimator? = null
     private lateinit var btnCheckText: TextView
     private lateinit var btnCheckIcon: LineIcon
     private lateinit var checkResult: TextView
+    private lateinit var progress: ProgressBar
+    private var kbValue: TextView? = null
+    private var sizeValue: TextView? = null
 
     private fun rounded(color: Int, r: Int, strokeDp: Int = 0, stroke: Int = 0) = GradientDrawable().apply {
         setColor(color); cornerRadius = r * d
@@ -62,6 +77,7 @@ class AboutActivity : Activity() {
         super.onCreate(savedInstanceState)
         actionBar?.hide()
         window.statusBarColor = bg
+        window.navigationBarColor = bg
         if (!dark) {
             @Suppress("DEPRECATION")
             window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
@@ -70,13 +86,14 @@ class AboutActivity : Activity() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(px(16), px(12), px(16), px(28))
+            setPadding(px(14), px(8), px(14), px(20))
+            clipChildren = false; clipToPadding = false   // để bóng đổ của thẻ không bị cắt
         }
 
-        // ===== tiêu đề: nút quay lại tròn + 2 dòng chữ =====
+        // ===== tiêu đề =====
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, px(4), 0, px(16))
+            setPadding(px(2), px(2), 0, px(10))
         }
         val back = FrameLayout(this).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(cardBg) }
@@ -85,15 +102,16 @@ class AboutActivity : Activity() {
             setOnClickListener { finish() }
         }
         back.addView(LineIcon(this, LineIcon.BACK).apply { color = tx },
-            FrameLayout.LayoutParams(px(24), px(24), Gravity.CENTER))
-        head.addView(back, LinearLayout.LayoutParams(px(46), px(46)))
-        val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(14), 0, 0, 0) }
+            FrameLayout.LayoutParams(px(22), px(22), Gravity.CENTER))
+        head.addView(back, LinearLayout.LayoutParams(px(42), px(42)))
+        val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(12), 0, 0, 0) }
         titles.addView(TextView(this).apply {
-            text = "THÔNG TIN HỆ THỐNG"; textSize = 12.5f; setTypeface(null, Typeface.BOLD)
-            letterSpacing = 0.12f; setTextColor(accent)
+            text = "THÔNG TIN HỆ THỐNG"; textSize = 11.5f; setTypeface(null, Typeface.BOLD)
+            letterSpacing = 0.1f; setTextColor(accent); includeFontPadding = false
         })
         titles.addView(TextView(this).apply {
-            text = "Về ứng dụng & Thiết bị"; textSize = 23f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            text = "Về ứng dụng & Thiết bị"; textSize = 21f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            includeFontPadding = false; setPadding(0, px(2), 0, 0)
         })
         head.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         page.addView(head)
@@ -101,16 +119,19 @@ class AboutActivity : Activity() {
         // ===== thẻ chính =====
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(cardBg, 26, 1, sep)
-            setPadding(px(20), px(22), px(20), px(20))
+            background = rounded(cardBg, 24)
+            elevation = px(3).toFloat()
+            setPadding(px(18), px(16), px(18), px(12))
         }
 
-        // logo vuông bo góc giống ngoài launcher
+        // logo: nền xanh nhạt bo góc + biểu tượng VietKey
+        val logoBox = FrameLayout(this).apply {
+            background = rounded(if (dark) 0xFF0A2A4A.toInt() else 0xFFE4EFFD.toInt(), 22)
+        }
         val logo = FrameLayout(this).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = px(22).toFloat(); setColor(0xFF0A5FE0.toInt()) }
+            background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = px(14).toFloat(); setColor(0xFF0A5FE0.toInt()) }
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             clipToOutline = true
-            elevation = px(4).toFloat()
             for (res in intArrayOf(R.drawable.ic_launcher_background, R.drawable.ic_launcher_foreground)) {
                 addView(ImageView(this@AboutActivity).apply {
                     setImageDrawable(resources.getDrawable(res, theme))
@@ -119,143 +140,211 @@ class AboutActivity : Activity() {
                 }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             }
         }
-        card.addView(logo, LinearLayout.LayoutParams(px(84), px(84)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        logoBox.addView(logo, FrameLayout.LayoutParams(px(50), px(50), Gravity.CENTER))
+        card.addView(logoBox, LinearLayout.LayoutParams(px(70), px(70)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         card.addView(TextView(this).apply {
-            text = "VietKey"; textSize = 27f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(14) })
+            text = "VietKey"; textSize = 25f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            gravity = Gravity.CENTER; includeFontPadding = false
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) })
         card.addView(TextView(this).apply {
-            text = "Bàn phím tiếng Việt · Telex / VNI"; textSize = 15f; setTextColor(accent)
+            text = "Bàn phím tiếng Việt · Telex / VNI"; textSize = 14f; setTextColor(accent)
             gravity = Gravity.CENTER
         })
 
-        // chip phiên bản + nền tảng
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" } catch (e: Exception) { "?" }
-        val shortVer = ver.substringBefore(" ")
         val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        chips.addView(chip("v$shortVer", if (dark) 0x3334C759 else 0x2634C759, if (dark) 0xFF6EE08C.toInt() else 0xFF1E7A38.toInt()))
-        chips.addView(chip("Android ${Build.VERSION.RELEASE}", if (dark) 0x33007AFF else 0x1F007AFF, accent),
+        chips.addView(chip("v${ver.substringBefore(" ")}", if (dark) 0x3334C759 else 0x2634C759, okText))
+        chips.addView(chip("Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}", if (dark) 0x33007AFF else 0x1F007AFF, accent),
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = px(8) })
-        card.addView(chips, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(14) })
+        card.addView(chips, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(10) })
 
         // nút kiểm tra cập nhật (viền xanh lá)
         val btn = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            background = rounded(if (dark) 0x1F34C759 else 0x1A34C759, 14, 2, if (dark) 0x6634C759 else 0x6634C759)
-            setPadding(px(22), px(11), px(22), px(11))
+            background = rounded(if (dark) 0x1F34C759 else 0x1A34C759, 14, 2, 0x6634C759)
+            setPadding(px(20), px(9), px(20), px(9))
             isClickable = true
-            setOnClickListener { checkUpdate() }
+            setOnClickListener { if (!busy) startCheck() }
         }
-        val btnCol = if (dark) 0xFF6EE08C.toInt() else 0xFF1E7A38.toInt()
-        btnCheckIcon = LineIcon(this, LineIcon.REFRESH).apply { color = btnCol }
-        btn.addView(btnCheckIcon, LinearLayout.LayoutParams(px(20), px(20)))
+        btnCheckIcon = LineIcon(this, LineIcon.REFRESH).apply { color = okText }
+        btn.addView(btnCheckIcon, LinearLayout.LayoutParams(px(19), px(19)))
         btnCheckText = TextView(this).apply {
-            text = "Kiểm tra bản cập nhật"; textSize = 16f; setTypeface(null, Typeface.BOLD)
-            setTextColor(btnCol); setPadding(px(8), 0, 0, 0)
+            text = "Kiểm tra bản cập nhật"; textSize = 15f; setTypeface(null, Typeface.BOLD)
+            setTextColor(okText); setPadding(px(8), 0, 0, 0)
         }
         btn.addView(btnCheckText)
         card.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = px(16) })
+            .apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = px(12) })
+        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100; visibility = View.GONE
+            progressTintList = android.content.res.ColorStateList.valueOf(green)
+        }
+        card.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(6)).apply { topMargin = px(10) })
         checkResult = TextView(this).apply {
-            textSize = 14f; setTextColor(gray); gravity = Gravity.CENTER; visibility = View.GONE
-            setPadding(0, px(10), 0, 0)
+            textSize = 13.5f; setTextColor(gray); gravity = Gravity.CENTER; visibility = View.GONE
+            setPadding(0, px(6), 0, 0)
         }
         card.addView(checkResult)
 
         card.addView(View(this).apply { setBackgroundColor(sep) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { topMargin = px(18); bottomMargin = px(6) })
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { topMargin = px(12); bottomMargin = px(2) })
 
-        // ===== các dòng thông tin =====
-        val maker = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+        // ===== các dòng thông tin (gọn, mỗi dòng 1-2 dòng chữ) =====
+        val mk = Build.MANUFACTURER.uppercase()
         val model = Build.MODEL
-        val device = if (model.startsWith(Build.MANUFACTURER, ignoreCase = true)) model else "$maker $model"
-        val sdk = Build.VERSION.SDK_INT
-        card.addView(infoRow(LineIcon.KEYBOARD, "Kiểu gõ", "Telex / VNI, dải gợi ý từ và vuốt lên chọn từ"))
-        card.addView(infoRow(LineIcon.CHIP, "Lõi xử lý", "VietEngine + bộ tiên đoán từ / câu (Predictor), chạy ngay trên máy"))
-        card.addView(infoRow(LineIcon.BOLT, "Gợi ý thông minh", "Tự học từ, cụm từ, email, tên riêng và địa danh bạn hay gõ"))
-        card.addView(infoRow(LineIcon.SHIELD, "Bảo mật dữ liệu", "Từ đã học chỉ lưu trên máy; không học ở ô mật khẩu, tab ẩn danh, app ngân hàng"))
-        card.addView(infoRow(LineIcon.CODE, "Quyền hệ thống", "Không dùng dịch vụ Trợ năng, không yêu cầu Root"))
-        card.addView(infoRow(LineIcon.PHONE, "Thiết bị nhận diện", "$device (${Build.DEVICE}) — Android ${Build.VERSION.RELEASE} • API $sdk"))
-        card.addView(infoRow(LineIcon.LIST, "Gói & chữ ký", "$packageName • build ${buildCode()} • chữ ký ${Updater.certShort(this)}"))
+        val device = if (model.uppercase().startsWith(mk)) model else "$mk $model"
+        val repo = MainActivity.repoOf(prefs)
+        val auto = if (prefs.getBoolean("autoUpd", true)) "đang bật" else "đang tắt"
 
-        // nút phụ (viền xanh dương): lịch sử thay đổi
+        card.addView(infoRow(LineIcon.KEYBOARD, "Kiểu gõ", "Telex / VNI, gợi ý từ, vuốt lên chọn từ"))
+        card.addView(infoRow(LineIcon.SHIELDCHECK, "Trạng thái bàn phím", "…").also { kbValue = it.tag as TextView })
+        card.addView(infoRow(LineIcon.LOCK, "Bảo mật dữ liệu",
+            "Từ đã học chỉ lưu trên máy, không học ở ô mật khẩu, tab ẩn danh, app ngân hàng. Không dùng Trợ năng, không cần Root"))
+        card.addView(infoRow(LineIcon.PHONE, "Thiết bị nhận diện", "$device — Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"))
+        card.addView(infoRow(LineIcon.DB, "Dung lượng dữ liệu của VietKey", "Đang tính…").also { sizeValue = it.tag as TextView })
+        card.addView(infoRow(LineIcon.REFRESH, "Nguồn cập nhật", "GitHub Releases ($repo), tự kiểm tra $auto"))
         val history = Changelog.load(this)
-        val btn2 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = rounded(if (dark) 0x1F007AFF else 0x1A007AFF, 14, 2, if (dark) 0x66007AFF else 0x6632B5E5)
-            setPadding(px(18), px(11), px(20), px(11))
-            isClickable = true
-            setOnClickListener {
-                if (history.isEmpty()) Toast.makeText(this@AboutActivity, "Chưa có dữ liệu lịch sử thay đổi.", Toast.LENGTH_SHORT).show()
-                else android.app.AlertDialog.Builder(this@AboutActivity).setTitle("Lịch sử thay đổi")
-                    .setMessage(Changelog.full(history)).setPositiveButton("Đóng", null).show()
-            }
-        }
-        btn2.addView(LineIcon(this, LineIcon.LIST).apply { color = accent }, LinearLayout.LayoutParams(px(20), px(20)))
-        btn2.addView(TextView(this).apply {
-            text = "Lịch sử thay đổi"; textSize = 16f; setTypeface(null, Typeface.BOLD)
-            setTextColor(accent); setPadding(px(8), 0, 0, 0)
+        card.addView(infoRow(LineIcon.LIST, "Lịch sử thay đổi", "Xem thay đổi của từng phiên bản") {
+            if (history.isEmpty()) Toast.makeText(this, "Chưa có dữ liệu lịch sử thay đổi.", Toast.LENGTH_SHORT).show()
+            else android.app.AlertDialog.Builder(this).setTitle("Lịch sử thay đổi")
+                .setMessage(Changelog.full(history)).setPositiveButton("Đóng", null).show()
         })
-        card.addView(btn2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = px(14) })
         page.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         // ===== bản quyền & tác giả =====
         val about = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(cardBg, 26, 1, sep)
-            setPadding(px(20), px(20), px(20), px(20))
+            background = rounded(cardBg, 24)
+            elevation = px(3).toFloat()
+            setPadding(px(18), px(14), px(18), px(14))
         }
         about.addView(TextView(this).apply {
-            text = "Bản quyền & Tác giả"; textSize = 19f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            text = "Bản quyền & Tác giả"; textSize = 17f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
         })
         about.addView(TextView(this).apply {
-            text = "Phát triển bởi Trần Huy (HuyArs 098 2324 000). VietKey được xây dựng để gõ tiếng Việt nhanh, " +
-                "gợi ý đúng thói quen của bạn và giữ dữ liệu gõ phím ở lại trên máy."
-            textSize = 15.5f; setTextColor(gray); setLineSpacing(0f, 1.15f)
-            setPadding(0, px(10), 0, 0)
+            text = "Phát triển bởi Trần Huy (HuyArs 098 2324 000). VietKey giúp gõ tiếng Việt nhanh, " +
+                "gợi ý đúng thói quen của bạn và giữ dữ liệu gõ phím ở lại trên máy.\nBuild ${buildCode()} · chữ ký ${Updater.certShort(this@AboutActivity)}"
+            textSize = 13.5f; setTextColor(gray); setLineSpacing(0f, 1.1f)
+            setPadding(0, px(6), 0, 0)
         })
         page.addView(about, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = px(16) })
+            .apply { topMargin = px(12) })
 
-        setContentView(ScrollView(this).apply {
-            setBackgroundColor(bg); isFillViewport = true; addView(page)
-        })
+        val sv = ScrollView(this).apply {
+            setBackgroundColor(bg); isFillViewport = true; clipChildren = false; clipToPadding = false
+            addView(page)
+            // tránh bị lẹm dưới thanh trạng thái / thanh điều hướng khi hệ thống vẽ tràn viền
+            setOnApplyWindowInsetsListener { v, ins ->
+                var t = 0; var b = 0
+                if (Build.VERSION.SDK_INT >= 30) {
+                    val i = ins.getInsets(WindowInsets.Type.systemBars()); t = i.top; b = i.bottom
+                } else {
+                    t = ins.systemWindowInsetTop
+                    b = ins.systemWindowInsetBottom
+                }
+                v.setPadding(0, t, 0, b)
+                ins
+            }
+        }
+        setContentView(sv)
+
+        Thread {
+            val n = dirSize(File(applicationInfo.dataDir))
+            val txt = if (n >= 1024L * 1024) String.format(java.util.Locale.US, "%.1f MB", n / 1048576.0)
+            else String.format(java.util.Locale.US, "%.0f KB", n / 1024.0)
+            runOnUiThread { if (!isFinishing && !isDestroyed) sizeValue?.text = txt }
+        }.start()
+    }
+
+    private fun dirSize(f: File?): Long {
+        if (f == null || !f.exists()) return 0
+        if (f.isFile) return f.length()
+        var s = 0L
+        f.listFiles()?.forEach { s += dirSize(it) }
+        return s
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (installing) {   // quay lại từ hộp thoại cài đặt của Android (có thể đã bấm Huỷ)
+            installing = false; busy = false
+            resetBtn()
+        }
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+        val enabled = imm.enabledInputMethodList.any { it.packageName == packageName }
+        val cur = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        val selected = cur != null && cur.startsWith(packageName)
+        kbValue?.apply {
+            text = when {
+                enabled && selected -> "Đã bật · Đang dùng để gõ"
+                enabled -> "Đã bật · Chưa chọn để gõ"
+                else -> "Chưa bật"
+            }
+            setTextColor(if (enabled && selected) okText else if (enabled) tx else 0xFFFF9500.toInt())
+        }
+    }
+
+    override fun onDestroy() {
+        spin?.cancel(); spin = null
+        super.onDestroy()
     }
 
     private fun buildCode(): Int = try { Updater.currentBuild(this) } catch (e: Exception) { 0 }
 
     private fun chip(t: String, bgc: Int, fg: Int) = TextView(this).apply {
-        text = t; textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(fg)
+        text = t; textSize = 14f; setTypeface(null, Typeface.BOLD); setTextColor(fg)
         background = rounded(bgc, 16)
-        setPadding(px(16), px(7), px(16), px(7))
+        setPadding(px(14), px(5), px(14), px(5))
     }
 
-    /** Một dòng thông tin: biểu tượng nét mảnh bên trái, nhãn nhỏ xám ở trên, nội dung đậm ở dưới. */
-    private fun infoRow(kind: Int, label: String, value: String): LinearLayout {
+    /** Một dòng thông tin: biểu tượng nét mảnh bên trái, nhãn nhỏ xám ở trên, nội dung đậm ở dưới. tag = TextView nội dung. */
+    private fun infoRow(kind: Int, label: String, value: String, onClick: (() -> Unit)? = null): LinearLayout {
         val r = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, px(10), 0, px(10))
+            setPadding(0, px(7), 0, px(7))
         }
         r.addView(LineIcon(this, kind).apply { color = accent },
-            LinearLayout.LayoutParams(px(24), px(24)).apply { topMargin = px(14); rightMargin = px(14) })
+            LinearLayout.LayoutParams(px(22), px(22)).apply { topMargin = px(12); rightMargin = px(14); leftMargin = px(2) })
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(TextView(this).apply { text = label; textSize = 14.5f; setTextColor(gray) })
-        col.addView(TextView(this).apply {
-            text = value; textSize = 17f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
-            setLineSpacing(0f, 1.05f)
-        })
+        col.addView(TextView(this).apply { text = label; textSize = 13f; setTextColor(gray) })
+        val v = TextView(this).apply {
+            text = value; textSize = 15.5f; setTypeface(null, Typeface.BOLD); setTextColor(tx)
+            setLineSpacing(0f, 1.0f)
+        }
+        col.addView(v)
         r.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        r.tag = v
+        if (onClick != null) { r.isClickable = true; r.setOnClickListener { onClick() } }
         return r
     }
 
-    private fun checkUpdate() {
-        if (checking) return
-        checking = true
+    // ===== kiểm tra → tự tải → tự cài =====
+
+    private fun spinIcon(on: Boolean) {
+        spin?.cancel(); spin = null
+        btnCheckIcon.rotation = 0f
+        if (on) spin = ObjectAnimator.ofFloat(btnCheckIcon, "rotation", 0f, 360f).apply {
+            duration = 900; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator(); start()
+        }
+    }
+
+    private fun resetBtn() {
+        spinIcon(false)
+        btnCheckText.text = "Kiểm tra bản cập nhật"
+        progress.visibility = View.GONE
+    }
+
+    private fun showResult(t: String?, color: Int = gray) {
+        if (t == null) { checkResult.visibility = View.GONE; return }
+        checkResult.text = t; checkResult.setTextColor(color); checkResult.visibility = View.VISIBLE
+    }
+
+    private fun startCheck() {
+        busy = true
         btnCheckText.text = "Đang kiểm tra…"
-        checkResult.visibility = View.GONE
-        btnCheckIcon.animate().rotationBy(720f).setDuration(900).start()
-        val repo = prefs.getString("updRepo", MainActivity.DEFAULT_REPO) ?: MainActivity.DEFAULT_REPO
+        showResult(null)
+        spinIcon(true)
+        val repo = MainActivity.repoOf(prefs)
         val token = prefs.getString("updToken", "") ?: ""
         Thread {
             try {
@@ -263,38 +352,69 @@ class AboutActivity : Activity() {
                 val info = Updater.fetchLatest(repo, token, cur)
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
-                    checking = false
-                    if (info.build > cur) {
-                        btnCheckText.text = "Cập nhật ngay"
-                        checkResult.text = "Có bản mới (build ${info.build}). Chạm nút để mở màn Cài đặt và cập nhật."
-                        checkResult.setTextColor(blue)
-                        // chạm lại: về màn Cài đặt (tự kiểm tra và hiện nút cập nhật)
-                        btnCheckText.parent.let { (it as View).setOnClickListener { goUpdate() } }
-                    } else {
-                        btnCheckText.text = "Kiểm tra bản cập nhật"
-                        checkResult.text = "Bạn đang dùng phiên bản mới nhất."
-                        checkResult.setTextColor(green)
+                    if (info.build > cur) beginDownload(info, repo, token)
+                    else {
+                        busy = false; resetBtn()
+                        showResult("Bạn đang dùng phiên bản mới nhất.", okText)
                     }
-                    checkResult.visibility = View.VISIBLE
                 }
             } catch (e: Exception) {
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
-                    checking = false
-                    btnCheckText.text = "Kiểm tra bản cập nhật"
-                    checkResult.text = e.message ?: "Không kiểm tra được bản cập nhật"
-                    checkResult.setTextColor(0xFFFF3B30.toInt())
-                    checkResult.visibility = View.VISIBLE
+                    busy = false; resetBtn()
+                    showResult(e.message ?: "Không kiểm tra được bản cập nhật", 0xFFFF3B30.toInt())
                 }
             }
         }.start()
     }
 
-    private fun goUpdate() {
-        startActivity(Intent(this, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            .putExtra(UpdateRemind.EXTRA_FROM_NOTIF, true))
-        finish()
+    /** Có bản mới: tự tải APK, kiểm tra rồi cài đè ngay. */
+    private fun beginDownload(info: Updater.Info, repo: String, token: String) {
+        if (!packageManager.canRequestPackageInstalls()) {
+            busy = false; resetBtn()
+            showResult("Có bản mới (build ${info.build}). Hãy cho phép VietKey cài ứng dụng, rồi chạm nút kiểm tra lại.", blue)
+            Toast.makeText(this, "Hãy cho phép VietKey cài ứng dụng, rồi chạm Kiểm tra lại.", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            return
+        }
+        spinIcon(false)
+        btnCheckText.text = "Đang tải… 0%"
+        progress.progress = 0; progress.visibility = View.VISIBLE
+        showResult("Có bản mới (build ${info.build}), đang tự động tải về…", blue)
+        Thread {
+            try {
+                val f = Updater.download(this, repo, token, info) { p ->
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        btnCheckText.text = "Đang tải… $p%"; progress.progress = p
+                    }
+                }
+                val problem = Updater.precheck(this, f)
+                if (problem != null) {
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        busy = false; resetBtn()
+                        showResult("Chưa cài đè được bản mới.", 0xFFFF3B30.toInt())
+                        android.app.AlertDialog.Builder(this).setTitle("Chưa cài đè được")
+                            .setMessage(problem.msg).setPositiveButton("Đóng", null).show()
+                    }
+                    return@Thread
+                }
+                installing = true
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    btnCheckText.text = "Đang cài đặt…"; progress.progress = 100
+                    showResult("Đã tải xong, đang cài đặt bản mới…", blue)
+                }
+                Updater.install(this, f)
+            } catch (e: Exception) {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    busy = false; installing = false; resetBtn()
+                    showResult(e.message ?: "Lỗi tải bản cập nhật", 0xFFFF3B30.toInt())
+                }
+            }
+        }.start()
     }
 }
 
@@ -303,6 +423,7 @@ class LineIcon(ctx: Context, private val kind: Int) : View(ctx) {
     companion object {
         const val BACK = 0; const val REFRESH = 1; const val KEYBOARD = 2; const val CHIP = 3
         const val BOLT = 4; const val SHIELD = 5; const val CODE = 6; const val PHONE = 7; const val LIST = 8
+        const val DB = 9; const val LOCK = 10; const val SHIELDCHECK = 11
     }
 
     var color: Int = 0xFF8E8E93.toInt()
@@ -378,6 +499,30 @@ class LineIcon(ctx: Context, private val kind: Int) : View(ctx) {
             PHONE -> {
                 r.set(6.5f, 2.5f, 17.5f, 21.5f); c.drawRoundRect(r, 3f, 3f, p)
                 c.drawLine(10.5f, 18.5f, 13.5f, 18.5f, p)
+            }
+            DB -> {
+                r.set(5f, 3f, 19f, 8.5f); c.drawOval(r, p)
+                c.drawLine(5f, 5.75f, 5f, 18.25f, p); c.drawLine(19f, 5.75f, 19f, 18.25f, p)
+                r.set(5f, 7f, 19f, 12.5f); c.drawArc(r, 0f, 180f, false, p)
+                r.set(5f, 12f, 19f, 17.5f); c.drawArc(r, 0f, 180f, false, p)
+                r.set(5f, 15.5f, 19f, 21f); c.drawArc(r, 0f, 180f, false, p)
+            }
+            LOCK -> {
+                r.set(5f, 10.5f, 19f, 20.5f); c.drawRoundRect(r, 2.5f, 2.5f, p)
+                val a = Path().apply {
+                    moveTo(8.5f, 10.5f); lineTo(8.5f, 8f)
+                    arcTo(RectF(8.5f, 4.5f, 15.5f, 11.5f), 180f, 180f); lineTo(15.5f, 10.5f)
+                }
+                c.drawPath(a, p)
+            }
+            SHIELDCHECK -> {
+                val a = Path().apply {
+                    moveTo(12f, 2.8f); lineTo(19.5f, 5.8f); lineTo(19.5f, 11.5f)
+                    cubicTo(19.5f, 16.3f, 16f, 19.8f, 12f, 21.4f)
+                    cubicTo(8f, 19.8f, 4.5f, 16.3f, 4.5f, 11.5f); lineTo(4.5f, 5.8f); close()
+                }
+                c.drawPath(a, p)
+                c.drawPath(Path().apply { moveTo(8.5f, 12f); lineTo(11f, 14.5f); lineTo(15.5f, 9.5f) }, p)
             }
             LIST -> {
                 p.style = Paint.Style.FILL
