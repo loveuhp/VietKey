@@ -1,2 +1,2 @@
-## Mới trong 1.123
-- Cập nhật mã nguồn.
+## Mới trong 1.124
+- Sửa lỗi build trên GitHub do Maven Central giới hạn tải (429).
