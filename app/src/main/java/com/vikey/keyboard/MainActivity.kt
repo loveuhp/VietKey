@@ -1103,6 +1103,11 @@ class MainActivity : Activity() {
 
         root = pages[3]
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" }
+        // mục mở trang "Về ứng dụng & Thiết bị"
+        val stAbout = status().apply { text = "v${ver?.substringBefore(" ")}" }
+        root.addView(label("THÔNG TIN"))
+        root.addView(card(row("Về ứng dụng & Thiết bị", stAbout) { startActivity(Intent(this, AboutActivity::class.java)) }))
+        root.addView(footer("Phiên bản, thiết bị đang dùng, chữ ký, lịch sử thay đổi và thông tin tác giả."))
         root.addView(footer(keep = true, t = "VietKey phiên bản $ver · chữ ký ${Updater.certShort(this)} (hai bản build phải trùng mã này mới cài đè được) · Trên bàn phím: chạm biểu tượng bánh răng (góc phải dưới) hoặc giữ quả địa cầu để mở menu cài đặt nhanh. Chạm logo VietKey ở đầu trang để ẩn / hiện các dòng chú thích dưới mỗi mục."))
 
         // ===== 4 tab: Gõ chữ · Giao diện · Tiện ích · Hệ thống =====
@@ -1386,6 +1391,11 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         pulse?.cancel(); pulse = null
         super.onDestroy()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)   // để onStart đọc được cờ "mở từ trang Về ứng dụng / thông báo cập nhật"
     }
 
     override fun onStart() {

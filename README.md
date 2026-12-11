@@ -1,4 +1,4 @@
-# VietKey by HuyArs 1.126 – Bàn phím tiếng Việt (giao diện iOS)
+# VietKey by HuyArs 1.127 – Bàn phím tiếng Việt (giao diện iOS)
 
 Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upload zip lên GitHub để tự build APK.
 
@@ -11,6 +11,9 @@ Mở bằng Android Studio (Koala trở lên, JDK 17) -> Sync -> Run, hoặc upl
 - Bảng ghi tạm: văn bản + hình ảnh, ảnh hiện thumbnail lớn, giữ để ghim. Không tự xoá, chỉ xoá khi bạn xoá từng mục hoặc bấm Xoá hết.
 - Phím quả địa cầu cạnh 123: chạm đổi Việt/English, giữ mở menu. Tuỳ chọn hiện dấu , . cạnh phím cách.
 - Tự viết hoa đầu câu có thể tắt. Font Inter (OFL) giống SF; emoji dùng bộ emoji của hệ thống.
+
+## Mới trong 1.127
+- Mục mới "Về ứng dụng & Thiết bị" ở cuối tab Hệ thống: mở trang thông tin kiểu thẻ bo góc gồm logo, tên, chip phiên bản / Android, nút Kiểm tra bản cập nhật (báo ngay "mới nhất" hoặc "có bản mới" và đưa về màn Cài đặt để cập nhật), các dòng thông tin có biểu tượng nét mảnh (kiểu gõ, lõi xử lý, gợi ý thông minh, bảo mật dữ liệu, quyền hệ thống, thiết bị đang dùng, gói & chữ ký), nút Lịch sử thay đổi và khung Bản quyền & Tác giả; theo giao diện sáng / tối của màn Cài đặt.
 
 ## Mới trong 1.126
 - Chống chạm nhầm phím (mục mới "Chống chạm nhầm phím" trong tab Giao diện, mặc định bật): bù lệch ngón cái bằng cách dịch điểm chạm lên 1,5dp khi chọn hàng phím; khi ngón lăn nhẹ ra mép phím, phím chỉ đổi sang phím bên cạnh khi ngón đã ra khỏi phím cũ quá 4dp, nên chạm vào sát mép hai phím không còn nhảy chữ.
