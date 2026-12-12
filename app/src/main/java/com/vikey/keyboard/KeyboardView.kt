@@ -869,6 +869,7 @@ class KeyboardView(ctx: Context) : View(ctx) {
     private var touchAssist = true   // chống chạm nhầm: bù lệch ngón cái + chỉ đổi phím khi ngón ra hẳn khỏi phím cũ
     private var swipeDown = true
     private val swipeSink = Key("", SWIPESINK)  // phím giả: cú vuốt đã nhận, không gõ ký tự khi nhấc tay
+    private var ghostT = 0L; private var ghostX = 0f; private var ghostY = 0f
     private val sx = FloatArray(16)
     private val sy = FloatArray(16)
     private var swipeWords = 0
@@ -3273,10 +3274,15 @@ class KeyboardView(ctx: Context) : View(ctx) {
     /** Ngón vẫn coi là đang ở phím cũ nếu chưa ra khỏi mép phím quá 4dp (ngón lăn nhẹ khi gõ không làm nhảy sang phím bên cạnh). */
     private fun stillOnKey(k: Key, x: Float, y: Float): Boolean {
         if (k.r.isEmpty) return false
-        val m = 4f * dp
+        // ngón cái hay trượt nhẹ: giữ phím cũ nếu còn trong vùng đệm (rộng hơn theo chiều ngang, phím nhỏ cạnh dấu cách cần đệm lớn hơn)
+        val mx = (if (smallSide(k)) 9f else 7f) * dp
+        val my = 5f * dp
         val yy = y - 1.5f * dp
-        return x >= k.r.left - m && x <= k.r.right + m && yy >= k.r.top - m && yy <= k.r.bottom + m
+        return x >= k.r.left - mx && x <= k.r.right + mx && yy >= k.r.top - my && yy <= k.r.bottom + my
     }
+
+    /** Phím nhỏ nằm cạnh dấu cách (dấu phẩy, dấu chấm, @, micro, cầu, emoji): hay bị chạm nhầm khi bấm dấu cách. */
+    private fun smallSide(k: Key) = k.code == 46 || k.code == 44 || k.code == 64 || k.code == MICKEY || k.code == GLOBE || k.code == EMOJI
 
     /** Dọn sạch mọi trạng thái chạm đang dở (dùng khi có lỗi bất ngờ hoặc khi view bị gỡ khỏi cửa sổ): tránh kẹt phím, tránh lặp xoá mãi. */
     private fun abortTouches() {
@@ -3313,8 +3319,13 @@ class KeyboardView(ctx: Context) : View(ctx) {
         val yy = if (touchAssist) y - 1.5f * dp else y
         val ri = ((yy - (rowsTop - gapV / 2)) / (rh() + gapV)).toInt().coerceIn(0, rows.size - 1)
         var best: Key? = null; var bd = Float.MAX_VALUE
+        val bottomRow = ri == rows.size - 1 && page == Page.LETTERS
         for (k in rows[ri]) {
-            val dx = if (x < k.r.left) k.r.left - x else if (x > k.r.right) x - k.r.right else 0f
+            var dx = if (x < k.r.left) k.r.left - x else if (x > k.r.right) x - k.r.right else 0f
+            if (touchAssist && bottomRow) {
+                // sát ranh giới: dấu cách (phím lớn) được ưu tiên, phím nhỏ cạnh nó phải chạm "chính tâm" mới ăn
+                if (k.code == SPACE) dx -= 5 * dp else if (smallSide(k)) dx += 4 * dp
+            }
             if (dx < bd) { bd = dx; best = k }
         }
         // bàn phím tách đôi: chạm vào khoảng trống giữa hai nửa thì bỏ qua (như iPad)
@@ -3698,8 +3709,13 @@ class KeyboardView(ctx: Context) : View(ctx) {
                 lastX = e.getX(i); lastY = e.getY(i)
                 val pid = e.getPointerId(i) and 15
                 sx[pid] = lastX; sy[pid] = lastY
-                val k = keyAt(e.getX(i), e.getY(i))
+                var k = keyAt(e.getX(i), e.getY(i))
                 flickFrom.remove(e.getPointerId(i))
+                val now = SystemClock.uptimeMillis()
+                // chạm lướt: ngón/bàn tay thứ 2 chạm xuống trong <35ms và rất gần ngón đang bấm = chạm nhầm, bỏ qua
+                if (touchAssist && k != null && e.actionMasked == MotionEvent.ACTION_POINTER_DOWN && now - ghostT < 35 &&
+                    abs(lastX - ghostX) < 70 * dp && abs(lastY - ghostY) < 50 * dp && k.code > 0) k = null
+                ghostT = now; ghostX = lastX; ghostY = lastY
                 if (k != null) { pressed[e.getPointerId(i)] = k; flickFrom[e.getPointerId(i)] = k; down(k) }
             }
             MotionEvent.ACTION_MOVE -> for (i in 0 until e.pointerCount) {
@@ -3808,7 +3824,7 @@ class KeyboardView(ctx: Context) : View(ctx) {
                 val nk = keyAt(e.getX(i), e.getY(i))
                 if (old.code == DEL && swipeDel && lastX < delDownX && !emoSearch && !gmOn) continue
                 if (altActive && old === altKey) continue
-                if (nk != null && nk !== old && touchAssist && old.code > 0 && nk.code > 0 && stillOnKey(old, lastX, lastY)) continue
+                if (nk != null && nk !== old && touchAssist && (old.code > 0 || smallSide(old)) && (nk.code > 0 || smallSide(nk)) && stillOnKey(old, lastX, lastY)) continue
                 if (nk != null && nk !== old) { cancelHold(old); if (altKey === old) altKey = null; pressed[id] = nk; flickFrom.remove(id) }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
